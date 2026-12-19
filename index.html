@@ -1,1575 +1,1789 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MODAL COBALT8M // Web MIDI DIN Studio</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & JetBrains Mono -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
-          },
-          colors: {
-            chassis: '#0b0e14',
-            panel: '#131822',
-            panelLight: '#1a2130',
-            borderMetal: '#273142',
-            cyanGlow: '#00e5ff',
-            amberGlow: '#ff9100',
-            violetGlow: '#b388ff',
-          }
-        }
-      }
-    };
-  </script>
-  <style>
-    /* Custom Studio Hardware Styling & Scrollbars */
-    body {
-      background-color: #0b0e14;
-      color: #e2e8f0;
-      user-select: none;
-      -webkit-user-select: none;
-      overflow-x: hidden;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Araigma — Model:Samples Web MIDI Generator</title>
+<style>
+  :root {
+    --desk: #2a2421;
+    --cover: #9e1f24;
+    --cover-dark: #7d161a;
+    --cover-light: #b62b30;
+    --paper: #f6f1e3;
+    --paper-alt: #efe8d5;
+    --paper-edge: #dfd6be;
+    --ink: #2b2623;
+    --ink-muted: #6e655c;
+    --ink-faint: #b8af9e;
+    --red-ink: #b02a2e;
+    --blue-ink: #2a4d69;
+    --elastic: #1c1a19;
+    --dot: rgba(43, 38, 35, 0.16);
+    --font-serif: Georgia, "Times New Roman", serif;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, Courier, monospace;
+  }
 
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #0b0e14;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #273142;
-      border-radius: 3px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #00e5ff;
-    }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-    /* Hardware Brushed Panel Effect */
-    .hw-panel {
-      background: linear-gradient(180deg, #161c28 0%, #111620 100%);
-      border: 1px solid #263042;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
-      border-radius: 10px;
-    }
+  html, body {
+    min-height: 100%;
+    background:
+      radial-gradient(circle at 20% 10%, #3a312d 0%, var(--desk) 55%, #1d1816 100%);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    padding: 18px 12px 36px;
+  }
 
-    .hw-subpanel {
-      background: rgba(11, 14, 20, 0.65);
-      border: 1px solid #1e2636;
-      border-radius: 8px;
-    }
+  /* Red Moleskine Cover */
+  .moleskine-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+    position: relative;
+    background: linear-gradient(145deg, var(--cover-light) 0%, var(--cover) 35%, var(--cover-dark) 100%);
+    border-radius: 14px 22px 22px 14px;
+    padding: 14px 36px 14px 20px;
+    box-shadow:
+      0 24px 60px rgba(0, 0, 0, 0.55),
+      0 6px 18px rgba(0, 0, 0, 0.4),
+      inset 0 1px 1px rgba(255, 255, 255, 0.18),
+      inset -2px 0 6px rgba(0, 0, 0, 0.28);
+  }
 
-    /* Rotary Knob Cursor & Interaction */
-    .knob-control {
-      cursor: ns-resize;
-      touch-action: none;
-    }
-    .knob-control:hover .knob-cap {
-      border-color: #475569;
-    }
+  /* Stitched leather border */
+  .moleskine-wrapper::before {
+    content: "";
+    position: absolute;
+    inset: 6px 26px 6px 8px;
+    border: 1px dashed rgba(255, 230, 220, 0.22);
+    border-radius: 10px 16px 16px 10px;
+    pointer-events: none;
+  }
 
-    /* Glowing LEDs */
-    .led-off {
-      background-color: #1e293b;
-      box-shadow: inset 0 1px 2px rgba(0,0,0,0.8);
-    }
-    .led-cyan {
-      background-color: #00e5ff;
-      box-shadow: 0 0 8px #00e5ff, 0 0 14px rgba(0, 229, 255, 0.5);
-    }
-    .led-amber {
-      background-color: #ff9100;
-      box-shadow: 0 0 8px #ff9100, 0 0 14px rgba(255, 145, 0, 0.5);
-    }
+  /* Spine crease on the left */
+  .moleskine-wrapper::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 16px;
+    width: 3px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.35), rgba(255,255,255,0.08), rgba(0,0,0,0.18));
+    pointer-events: none;
+  }
 
-    /* Joystick Pad */
-    .joystick-arena {
-      background: radial-gradient(circle at center, #182030 0%, #0b0e14 75%);
-      border: 1px solid #273142;
-      touch-action: none;
-      cursor: crosshair;
-    }
+  /* Iconic vertical black elastic band */
+  .elastic-band {
+    position: absolute;
+    top: -4px;
+    bottom: -4px;
+    right: 16px;
+    width: 14px;
+    background: linear-gradient(90deg, #12100f 0%, #2a2624 45%, #161413 100%);
+    border-radius: 3px;
+    box-shadow:
+      -2px 0 6px rgba(0, 0, 0, 0.45),
+      2px 0 4px rgba(0, 0, 0, 0.35),
+      inset 0 0 2px rgba(255,255,255,0.08);
+    z-index: 10;
+  }
 
-    /* Piano Keys */
-    .piano-white {
-      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
-      border: 1px solid #475569;
-      border-radius: 0 0 5px 5px;
-      transition: background 0.05s;
-    }
-    .piano-white:active, .piano-white.active {
-      background: #00e5ff;
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.6);
-    }
-    .piano-black {
-      background: linear-gradient(180deg, #1e293b 0%, #090d14 100%);
-      border: 1px solid #000;
-      border-radius: 0 0 4px 4px;
-      z-index: 10;
-      transition: background 0.05s;
-    }
-    .piano-black:active, .piano-black.active {
-      background: #ff9100;
-      box-shadow: 0 0 12px rgba(255, 145, 0, 0.7);
-    }
-  </style>
+  /* Subtle ribbon bookmark */
+  .ribbon-bookmark {
+    position: absolute;
+    top: 0;
+    right: 68px;
+    width: 14px;
+    height: 36px;
+    background: linear-gradient(180deg, #751216 0%, #a61e24 100%);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    z-index: 5;
+  }
+
+  /* Ivory Dot-Grid Notebook Page */
+  .page {
+    background-color: var(--paper);
+    background-image: radial-gradient(var(--dot) 1.05px, transparent 1.05px);
+    background-size: 16px 16px;
+    border-radius: 6px 14px 14px 6px;
+    padding: 20px 22px 14px;
+    box-shadow:
+      inset 6px 0 14px rgba(80, 62, 40, 0.14),
+      0 2px 8px rgba(0, 0, 0, 0.25),
+      4px 0 0 var(--paper-edge),
+      7px 0 0 #d5cbb1;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Header / Title Stamp */
+  .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    padding-bottom: 14px;
+    border-bottom: 1.5px solid rgba(43, 38, 35, 0.2);
+    margin-bottom: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .title-stamp {
+    font-family: var(--font-serif);
+    font-size: clamp(1.85rem, 3vw, 2.4rem);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--ink);
+    padding: 2px 12px 2px 8px;
+    border: 2px solid var(--ink);
+    border-radius: 4px;
+    background: rgba(255, 252, 244, 0.65);
+    box-shadow: 2px 2px 0 rgba(43, 38, 35, 0.14);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.04em;
+  }
+
+  .header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Tactile Notebook Buttons */
+  button, select, input[type="number"] {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--ink);
+    background: rgba(255, 252, 245, 0.9);
+    border: 1px solid rgba(43, 38, 35, 0.35);
+    border-radius: 6px;
+    padding: 6px 10px;
+    transition: transform 0.06s ease, background 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 1px 0 rgba(43, 38, 35, 0.18);
+  }
+
+  button:hover {
+    background: #fffdf7;
+    border-color: var(--ink);
+  }
+
+  button:active {
+    transform: translateY(1px);
+    box-shadow: none;
+  }
+
+  button.primary {
+    background: var(--red-ink);
+    color: #fffaf0;
+    border-color: #7d1a1e;
+  }
+
+  button.primary:hover {
+    background: #c43236;
+  }
+
+  button.blue {
+    background: var(--blue-ink);
+    color: #fffaf0;
+    border-color: #1d364a;
+  }
+
+  button.blue:hover {
+    background: #335d7e;
+  }
+
+  button.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+
+  /* Control Strips */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .panel {
+    background: rgba(255, 252, 244, 0.68);
+    border: 1px solid rgba(43, 38, 35, 0.18);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+
+  .panel-title {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    flex: 1;
+    min-width: 78px;
+  }
+
+  .field label {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    color: var(--ink-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .field select, .field input[type="range"], .field input[type="number"] {
+    width: 100%;
+  }
+
+  input[type="range"] {
+    accent-color: var(--red-ink);
+    cursor: pointer;
+    height: 18px;
+  }
+
+  /* Preset Bar */
+  .preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    background: rgba(239, 232, 213, 0.72);
+    border: 1px solid rgba(43, 38, 35, 0.16);
+    border-radius: 8px;
+  }
+
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  /* 64-Step Overview Strip */
+  .overview-wrap {
+    margin-bottom: 12px;
+  }
+
+  .overview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .bar-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .bar-tab {
+    padding: 4px 10px;
+    font-size: 0.72rem;
+    border-radius: 5px;
+  }
+
+  .overview-strip {
+    display: grid;
+    grid-template-columns: repeat(64, 1fr);
+    gap: 2px;
+    background: rgba(43, 38, 35, 0.08);
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid rgba(43, 38, 35, 0.14);
+  }
+
+  .ov-cell {
+    height: 16px;
+    border-radius: 2px;
+    background: rgba(255, 252, 245, 0.65);
+    cursor: pointer;
+    position: relative;
+    transition: background 0.08s ease;
+  }
+
+  .ov-cell.bar-start {
+    box-shadow: -1px 0 0 rgba(43, 38, 35, 0.35);
+  }
+
+  .ov-cell.active {
+    background: var(--blue-ink);
+  }
+
+  .ov-cell.in-view {
+    outline: 1px solid rgba(176, 42, 46, 0.35);
+    outline-offset: 0;
+  }
+
+  .ov-cell.playing {
+    background: var(--red-ink) !important;
+    transform: scaleY(1.25);
+    z-index: 2;
+  }
+
+  /* 16-Step Active Bar Note Grid */
+  .sequencer-section {
+    margin-bottom: 14px;
+    background: rgba(255, 252, 245, 0.72);
+    border: 1px solid rgba(43, 38, 35, 0.2);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .step-grid {
+    display: grid;
+    grid-template-columns: 118px repeat(16, minmax(38px, 1fr));
+    gap: 4px;
+    min-width: 780px;
+    align-items: stretch;
+  }
+
+  .grid-label {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    padding-right: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .step-num {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    text-align: center;
+    color: var(--ink-muted);
+    padding: 2px 0;
+    border-radius: 4px;
+  }
+
+  .step-num.beat {
+    color: var(--ink);
+    font-weight: 700;
+    background: rgba(43, 38, 35, 0.07);
+  }
+
+  .step-num.playing {
+    background: var(--red-ink);
+    color: #fff;
+  }
+
+  .step-btn {
+    height: 36px;
+    border-radius: 5px;
+    border: 1px solid rgba(43, 38, 35, 0.28);
+    background: rgba(246, 241, 227, 0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 0;
+    position: relative;
+  }
+
+  .step-btn.beat-start {
+    border-left: 2px solid rgba(43, 38, 35, 0.45);
+  }
+
+  .step-btn.on {
+    background: var(--red-ink);
+    color: #fffaf0;
+    border-color: #78171a;
+    box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .step-btn.playing {
+    outline: 2px solid var(--blue-ink);
+    outline-offset: 1px;
+  }
+
+  .vel-bar-wrap {
+    height: 28px;
+    background: rgba(43, 38, 35, 0.06);
+    border-radius: 4px;
+    position: relative;
+    cursor: ns-resize;
+    overflow: hidden;
+    border: 1px solid rgba(43, 38, 35, 0.14);
+  }
+
+  .vel-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--blue-ink);
+    opacity: 0.82;
+    pointer-events: none;
+  }
+
+  .note-select {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    padding: 3px 1px;
+    text-align: center;
+    height: 26px;
+    width: 100%;
+    background: rgba(255, 252, 245, 0.95);
+    border: 1px solid rgba(43, 38, 35, 0.2);
+    border-radius: 4px;
+  }
+
+  /* CC Automation Lanes */
+  .cc-lanes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .cc-card {
+    background: rgba(255, 252, 245, 0.72);
+    border: 1px solid rgba(43, 38, 35, 0.18);
+    border-radius: 8px;
+    padding: 9px 10px 8px;
+    transition: opacity 0.15s ease, border-color 0.15s ease;
+  }
+
+  .cc-card.disabled {
+    opacity: 0.48;
+    background: rgba(239, 232, 213, 0.45);
+  }
+
+  .cc-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+  }
+
+  .cc-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  .cc-toggle input {
+    accent-color: var(--red-ink);
+    cursor: pointer;
+  }
+
+  .cc-badge {
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    color: var(--blue-ink);
+    background: rgba(42, 77, 105, 0.1);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+
+  .cc-val-readout {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--red-ink);
+    font-weight: 700;
+    min-width: 28px;
+    text-align: right;
+  }
+
+  .cc-canvas {
+    width: 100%;
+    height: 46px;
+    display: block;
+    background:
+      linear-gradient(to bottom, rgba(43,38,35,0.06) 1px, transparent 1px) 0 50% / 100% 50%,
+      rgba(246, 241, 227, 0.9);
+    border: 1px solid rgba(43, 38, 35, 0.16);
+    border-radius: 4px;
+    cursor: crosshair;
+    touch-action: none;
+  }
+
+  .cc-range-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+  }
+
+  .cc-range-row input[type="number"] {
+    width: 48px;
+    padding: 2px 4px;
+    font-size: 0.66rem;
+    text-align: center;
+  }
+
+  /* Bottom Status Bar */
+  .status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px dashed rgba(43, 38, 35, 0.28);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--ink-muted);
+  }
+
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a59b8c;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+
+  .status-dot.ok {
+    background: #2f7a4b;
+  }
+
+  .status-dot.warn {
+    background: var(--red-ink);
+  }
+
+  /* Toast message */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    padding: 9px 16px;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  @media (max-width: 680px) {
+    body { padding: 10px 6px 24px; }
+    .moleskine-wrapper { padding: 10px 26px 10px 12px; }
+    .elastic-band { right: 10px; width: 10px; }
+    .page { padding: 14px 12px 12px; }
+    .overview-strip { grid-template-columns: repeat(32, 1fr); }
+  }
+</style>
 </head>
-<body class="min-h-screen flex flex-col font-sans text-sm">
+<body>
 
-  <!-- TOP HARDWARE HEADER BAR -->
-  <header class="sticky top-0 z-40 bg-[#0d1118]/95 backdrop-blur border-b border-borderMetal px-3 py-2.5 shadow-lg">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      
-      <!-- Brand Logo & Hardware Badge -->
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-cyanGlow/20 to-amberGlow/20 border border-cyanGlow/40 flex items-center justify-center shadow-inner">
-          <span class="font-mono font-bold text-cyanGlow text-base tracking-tighter">C8</span>
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold tracking-wider text-white text-sm sm:text-base">MODAL <span class="text-cyanGlow">COBALT8M</span></h1>
-            <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-amberGlow/15 text-amberGlow border border-amberGlow/30">5-PIN DIN STUDIO</span>
-          </div>
-          <p class="text-[11px] text-slate-400 hidden sm:block">Web MIDI CC Controller &amp; Patch Librarian</p>
-        </div>
+<div class="moleskine-wrapper">
+  <div class="ribbon-bookmark" aria-hidden="true"></div>
+  <div class="elastic-band" aria-hidden="true"></div>
+
+  <main class="page">
+    <!-- Notebook Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="title-stamp">Araigma</div>
+        <div class="subtitle">Elektron Model:Samples &middot; 64-Step Web MIDI CC &amp; Note Generator</div>
       </div>
-
-      <!-- MIDI Port Routing & Channel Bar -->
-      <div class="flex flex-wrap items-center gap-2 bg-chassis/90 border border-borderMetal rounded-lg px-2.5 py-1.5">
-        <!-- TX / RX LEDs -->
-        <div class="flex items-center gap-2 pr-2 border-r border-borderMetal">
-          <div class="flex items-center gap-1" title="MIDI Out Activity (TX)">
-            <span id="led-tx" class="w-2.5 h-2.5 rounded-full led-off transition-all duration-75"></span>
-            <span class="text-[10px] font-mono text-slate-400">TX</span>
-          </div>
-          <div class="flex items-center gap-1" title="MIDI In Activity (RX)">
-            <span id="led-rx" class="w-2.5 h-2.5 rounded-full led-off transition-all duration-75"></span>
-            <span class="text-[10px] font-mono text-slate-400">RX</span>
-          </div>
-        </div>
-
-        <!-- MIDI Output Select -->
-        <div class="flex items-center gap-1.5">
-          <label for="midi-out-select" class="text-[10px] font-mono uppercase text-cyanGlow">OUT:</label>
-          <select id="midi-out-select" class="bg-panel border border-borderMetal text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-cyanGlow max-w-[150px] sm:max-w-[190px]">
-            <option value="">-- Scanning MIDI --</option>
-          </select>
-        </div>
-
-        <!-- MIDI Input Select (Two-way DIN sync) -->
-        <div class="flex items-center gap-1.5">
-          <label for="midi-in-select" class="text-[10px] font-mono uppercase text-amberGlow">IN:</label>
-          <select id="midi-in-select" class="bg-panel border border-borderMetal text-slate-200 text-xs rounded px-2 py-1 focus:outline-none focus:border-amberGlow max-w-[150px] sm:max-w-[190px]">
-            <option value="">-- None (1-Way) --</option>
-          </select>
-        </div>
-
-        <!-- MIDI Channel -->
-        <div class="flex items-center gap-1.5 pl-1 border-l border-borderMetal">
-          <label for="midi-channel" class="text-[10px] font-mono uppercase text-slate-400">CH:</label>
-          <select id="midi-channel" class="bg-panel border border-borderMetal text-white font-mono text-xs rounded px-1.5 py-1 focus:outline-none focus:border-cyanGlow">
-            <!-- Populated 1-16 by JS -->
-          </select>
-        </div>
-
-        <!-- Rescan Button -->
-        <button id="btn-rescan-midi" title="Rescan Web MIDI Ports" class="p-1.5 rounded bg-panel hover:bg-panelLight border border-borderMetal text-slate-300 hover:text-cyanGlow transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-        </button>
+      <div class="header-actions">
+        <button id="btnPlay" class="primary" title="Play / Pause (Space)">&#9654; Play</button>
+        <button id="btnStop" title="Stop &amp; Reset">&#9632; Stop</button>
+        <button id="btnSynth" class="blue active" title="Toggle Built-in Preview Synth">&#128266; Preview Synth: ON</button>
+        <button id="btnDownload" title="Download Standard MIDI File (.mid)">&#11015; Export .MID</button>
       </div>
+    </header>
 
-      <!-- Live MIDI Monitor Ticker -->
-      <div class="hidden xl:flex items-center gap-2 bg-black/60 border border-borderMetal rounded-lg px-3 py-1.5 font-mono text-xs min-w-[230px]">
-        <span class="text-[10px] text-slate-500 uppercase">MSG:</span>
-        <span id="midi-monitor-text" class="text-cyanGlow truncate">READY // 5-PIN DIN</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- PATCH MANAGEMENT & QUICK ACTIONS TOOLBAR -->
-  <div class="bg-panel/80 border-b border-borderMetal px-3 py-2">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
-      
-      <!-- Navigation Tabs -->
-      <nav class="flex items-center gap-1 bg-chassis p-1 rounded-lg border border-borderMetal" role="tablist">
-        <button data-tab="synth" class="tab-btn active px-3 py-1.5 rounded-md text-xs font-semibold transition bg-cyanGlow/20 text-cyanGlow border border-cyanGlow/40">
-          1. SYNTH &amp; ENVELOPES
-        </button>
-        <button data-tab="modfx" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">
-          2. MOD MATRIX &amp; FX
-        </button>
-        <button data-tab="arpperf" class="tab-btn px-3 py-1.5 rounded-md text-xs font-semibold transition text-slate-400 hover:text-white border border-transparent">
-          3. ARP / SEQ &amp; JOYSTICK
-        </button>
-      </nav>
-
-      <!-- Patch Librarian & Sound Design Tools -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <select id="patch-preset-select" class="bg-chassis border border-borderMetal text-xs text-slate-200 rounded-md px-2.5 py-1.5 focus:outline-none focus:border-cyanGlow">
-          <option value="">-- Saved Patches --</option>
-        </select>
-
-        <button id="btn-save-patch" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200 transition">
-          Save
-        </button>
-        <button id="btn-export-json" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200 transition" title="Download Patch as JSON">
-          Export
-        </button>
-        <label class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200 transition cursor-pointer" title="Load Patch JSON">
-          Import
-          <input type="file" id="input-import-json" accept=".json" class="hidden" />
-        </label>
-
-        <div class="h-4 w-[1px] bg-borderMetal mx-0.5"></div>
-
-        <!-- Send Full Patch Dump (5ms DIN-safe burst) -->
-        <button id="btn-send-dump" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-cyanGlow/15 hover:bg-cyanGlow/25 border border-cyanGlow/50 text-cyanGlow transition flex items-center gap-1.5" title="Send all current CC values over 5-pin DIN with 5ms pacing">
-          <span>⚡ Sync All CCs</span>
-        </button>
-
-        <!-- Alien Mutate Button -->
-        <button id="btn-alien-mutate" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-amberGlow/15 hover:bg-amberGlow/25 border border-amberGlow/50 text-amberGlow transition flex items-center gap-1.5" title="Randomize synthesis parameters for extraterrestrial sounds">
-          <span>👽 Alien Mutate</span>
-        </button>
-
-        <!-- Init Patch -->
-        <button id="btn-init-patch" class="px-2.5 py-1.5 rounded-md text-xs font-medium bg-chassis hover:bg-slate-800 border border-borderMetal text-slate-400 hover:text-white transition">
-          Init
-        </button>
-
-        <!-- MIDI Panic -->
-        <button id="btn-panic" class="px-2.5 py-1.5 rounded-md text-xs font-bold bg-rose-950/60 hover:bg-rose-900/70 border border-rose-700/60 text-rose-300 transition" title="Send CC 123 All Notes Off & CC 120 All Sound Off">
-          PANIC
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST / STATUS NOTIFICATION BANNER -->
-  <div id="toast-container" class="fixed bottom-24 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
-
-  <!-- MAIN STUDIO WORKSPACE -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 space-y-4">
-
-    <!-- ===================================================================== -->
-    <!-- TAB 1: MAIN SYNTH, FILTER, ENVELOPES & LFOs                           -->
-    <!-- ===================================================================== -->
-    <section id="tab-synth" class="tab-content space-y-4">
-      
-      <!-- Top Row: Oscillators 1 & 2 + Voice + Filter -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        <!-- OSCILLATORS & VOICE (8 cols on lg) -->
-        <div class="lg:col-span-8 hw-panel p-4 flex flex-col justify-between gap-4">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">1. Oscillators &amp; Voice Architecture</h2>
-            </div>
-            <span class="text-[11px] font-mono text-slate-400">2x 4-Oscillator Groups // 34 Algorithms</span>
+    <!-- Transport, MIDI & Scale Controls -->
+    <section class="controls-grid">
+      <div class="panel">
+        <div class="panel-title"><span>MIDI Output</span><span id="midiReadyTag">Not initialized</span></div>
+        <div class="row">
+          <div class="field" style="flex: 2;">
+            <label for="midiOutput">Device</label>
+            <select id="midiOutput">
+              <option value="">No MIDI device / Click Connect</option>
+            </select>
           </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <!-- OSC 1 Group -->
-            <div class="hw-subpanel p-3 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white tracking-wide">OSC GROUP 1</span>
-                <span class="text-[10px] font-mono text-cyanGlow">CC 62 / 16 / 19</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-osc1"></div>
-              <div class="grid grid-cols-2 gap-2 place-items-center pt-1 border-t border-borderMetal/60" id="group-osc1-tune"></div>
-            </div>
-
-            <!-- OSC 2 Group -->
-            <div class="hw-subpanel p-3 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white tracking-wide">OSC GROUP 2</span>
-                <span class="text-[10px] font-mono text-amberGlow">CC 63 / 17 / 20</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-osc2"></div>
-              <div class="grid grid-cols-2 gap-2 place-items-center pt-1 border-t border-borderMetal/60" id="group-osc2-tune"></div>
-            </div>
-
-            <!-- MIX & VOICE Group -->
-            <div class="hw-subpanel p-3 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-white tracking-wide">MIX &amp; VOICE</span>
-                <span class="text-[10px] font-mono text-slate-400">CC 18 / 9 / 5</span>
-              </div>
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-voice-top"></div>
-              <div class="grid grid-cols-3 gap-2 place-items-center pt-1 border-t border-borderMetal/60" id="group-voice-bottom"></div>
-            </div>
+          <div class="field" style="max-width: 96px;">
+            <label for="midiChannel">Channel</label>
+            <select id="midiChannel"></select>
           </div>
-        </div>
-
-        <!-- MORPHABLE 4-POLE LADDER FILTER (4 cols on lg) -->
-        <div class="lg:col-span-4 hw-panel p-4 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">2. Morphable Filter</h2>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">CC 34 / 35 / 33 / 42</span>
-          </div>
-
-          <!-- Live Filter Curve Visualizer SVG -->
-          <div class="bg-chassis border border-borderMetal rounded-lg p-2 relative overflow-hidden h-24 flex items-center justify-center">
-            <svg id="filter-visualizer" viewBox="0 0 260 80" class="w-full h-full">
-              <defs>
-                <linearGradient id="filterGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.35" />
-                  <stop offset="100%" stop-color="#00e5ff" stop-opacity="0.0" />
-                </linearGradient>
-              </defs>
-              <!-- Grid lines -->
-              <line x1="0" y1="20" x2="260" y2="20" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="0" y1="40" x2="260" y2="40" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="0" y1="60" x2="260" y2="60" stroke="#1e293b" stroke-width="1" stroke-dasharray="3 3"/>
-              <path id="filter-fill" d="" fill="url(#filterGrad)" />
-              <path id="filter-curve" d="" fill="none" stroke="#00e5ff" stroke-width="2.5" stroke-linecap="round" />
-            </svg>
-            <span id="filter-mode-readout" class="absolute top-1.5 right-2 text-[10px] font-mono text-cyanGlow bg-panel/90 px-1.5 py-0.5 rounded border border-borderMetal">LP → BP → HP</span>
-          </div>
-
-          <!-- Filter Knobs -->
-          <div class="grid grid-cols-4 gap-2 place-items-center" id="group-filter"></div>
-        </div>
-      </div>
-
-      <!-- Middle Row: Envelopes (FEG, AEG, MEG, All EGs) -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between border-b border-borderMetal pb-2 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">3. Envelope Generators (FEG / AEG / MEG &amp; Global)</h2>
-          </div>
-          <!-- Live Envelope Shape Visualizer -->
-          <div class="flex items-center gap-3">
-            <span class="text-[11px] font-mono text-slate-400">Active EG Preview: <strong id="active-eg-label" class="text-cyanGlow">FEG</strong></span>
-            <div class="w-40 h-9 bg-chassis border border-borderMetal rounded px-1 py-0.5">
-              <svg id="eg-visualizer" viewBox="0 0 160 32" class="w-full h-full">
-                <path id="eg-curve" d="M 4 28 L 30 4 L 70 16 L 120 16 L 154 28" fill="none" stroke="#00e5ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
-          <!-- Filter EG -->
-          <div class="hw-subpanel p-3 space-y-2" data-eg-preview="FEG">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-cyanGlow">FILTER EG (FEG)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 22–25, 32, 81</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-feg"></div>
-          </div>
-
-          <!-- Amp EG -->
-          <div class="hw-subpanel p-3 space-y-2" data-eg-preview="AEG">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amberGlow">AMP EG (AEG)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 26–29, 51, 80</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-aeg"></div>
-          </div>
-
-          <!-- Mod EG -->
-          <div class="hw-subpanel p-3 space-y-2" data-eg-preview="MEG">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-violetGlow">MOD EG (MEG)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 43–46, 49, 82</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-meg"></div>
-          </div>
-
-          <!-- Global All EGs -->
-          <div class="hw-subpanel p-3 space-y-2 border-cyanGlow/25">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white">ALL EGs MACRO</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 84–87</span>
-            </div>
-            <p class="text-[10px] text-slate-400 leading-tight">Simultaneously offsets Attack, Decay, Sustain &amp; Release across FEG, AEG &amp; MEG.</p>
-            <div class="grid grid-cols-2 gap-2 place-items-center pt-1" id="group-all-eg"></div>
+          <div class="field" style="flex: 0 0 auto; align-self: flex-end;">
+            <button id="btnMidiConnect" type="button">Connect</button>
           </div>
         </div>
       </div>
 
-      <!-- Bottom Row: LFOs 1, 2 & 3 -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">4. Low Frequency Oscillators (LFO 1 Global, LFO 2 &amp; LFO 3 Poly)</h2>
+      <div class="panel">
+        <div class="panel-title"><span>Clock &amp; Groove</span><span id="clockReadout">128 BPM &middot; 54%</span></div>
+        <div class="row">
+          <div class="field">
+            <label for="bpmSlider">BPM (<span id="bpmVal">128</span>)</label>
+            <input id="bpmSlider" type="range" min="60" max="180" value="128">
           </div>
-          <span class="text-[11px] font-mono text-slate-400">Sine / Tri / Saw / Square / S&amp;H</span>
+          <div class="field">
+            <label for="swingSlider">Swing (<span id="swingVal">54</span>%)</label>
+            <input id="swingSlider" type="range" min="50" max="75" value="54">
+          </div>
         </div>
+      </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <!-- LFO 1 -->
-          <div class="hw-subpanel p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-cyanGlow">LFO 1 (GLOBAL)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 36, 37, 39, 52, 56</span>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5 place-items-center" id="group-lfo1"></div>
+      <div class="panel">
+        <div class="panel-title"><span>Scale &amp; Pitch</span><span id="scaleTag">F Minor</span></div>
+        <div class="row">
+          <div class="field">
+            <label for="rootSelect">Root Note</label>
+            <select id="rootSelect"></select>
           </div>
-
-          <!-- LFO 2 -->
-          <div class="hw-subpanel p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amberGlow">LFO 2 (POLY)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 47, 48, 50, 54, 57</span>
-            </div>
-            <div class="grid grid-cols-5 gap-1.5 place-items-center" id="group-lfo2"></div>
+          <div class="field">
+            <label for="octaveSelect">Base Oct</label>
+            <select id="octaveSelect">
+              <option value="1">1 (Sub)</option>
+              <option value="2" selected>2 (Bass)</option>
+              <option value="3">3 (Mid)</option>
+              <option value="4">4 (Lead)</option>
+            </select>
           </div>
-
-          <!-- LFO 3 -->
-          <div class="hw-subpanel p-3 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-violetGlow">LFO 3 (POLY)</span>
-              <span class="text-[10px] font-mono text-slate-400">CC 3, 13, 21</span>
-            </div>
-            <div class="grid grid-cols-3 gap-2 place-items-center" id="group-lfo3"></div>
+          <div class="field" style="flex: 1.4;">
+            <label for="scaleSelect">Scale</label>
+            <select id="scaleSelect">
+              <option value="minor" selected>Minor</option>
+              <option value="phrygian">Phrygian</option>
+              <option value="dorian">Dorian</option>
+              <option value="pentatonic">Pentatonic</option>
+              <option value="wholetone">Whole Tone</option>
+            </select>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 2: MODULATION MATRIX (SLOTS 1-8) & FX / GAIN                      -->
-    <!-- ===================================================================== -->
-    <section id="tab-modfx" class="tab-content hidden space-y-4">
-      
-      <!-- FX, Audio In & Gain Section -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between border-b border-borderMetal pb-2 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">5. Stereo FX Engine, External Audio In &amp; Gain</h2>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400">Tip: Route Mod Matrix Slots to FX1–3 Params A–F for live FX tweaks</span>
-        </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3 place-items-center" id="group-fx-audio"></div>
+    <!-- Pattern & CC Generators -->
+    <section class="preset-bar">
+      <div class="preset-group">
+        <button id="btnPresetBass" class="active">&#9679; Deep Rolling Bass</button>
+        <button id="btnPresetMelodic">&#10023; Hypnotic Melodic</button>
       </div>
-
-      <!-- 8-Slot Modulation Matrix -->
-      <div class="hw-panel p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between border-b border-borderMetal pb-2 gap-2">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-            <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">7. 8-Slot Modulation Matrix (Source → Destination → Depth)</h2>
-          </div>
-          <span class="text-[11px] font-mono text-slate-400">Sources: CC 100–107 // Destinations: CC 108–115 // Depths: CC 88–95</span>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="mod-matrix-grid">
-          <!-- 8 Mod Slots injected via JS -->
-        </div>
+      <div class="preset-group">
+        <button id="btnEvolve">&#8635; Evolve / Mutate</button>
+        <button id="btnChaosCC">&#126; Chaos / Randomize CC</button>
+        <button id="btnClear">Clear Notes</button>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: ARPEGGIATOR, SEQUENCER & PERFORMANCE / JOYSTICK                -->
-    <!-- ===================================================================== -->
-    <section id="tab-arpperf" class="tab-content hidden space-y-4">
-      
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        
-        <!-- Arpeggiator & Sequencer (7 cols) -->
-        <div class="lg:col-span-7 hw-panel p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-cyanGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-cyanGlow">6. Arpeggiator &amp; Real-Time / Step Sequencer</h2>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">CC 53, 58–61, 67–72, 78, 79</span>
-          </div>
-
-          <!-- Arpeggiator Subpanel -->
-          <div class="hw-subpanel p-3 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-cyanGlow">ARPEGGIATOR</span>
-              <button id="btn-arp-toggle" class="px-2.5 py-1 rounded text-[11px] font-mono font-bold bg-chassis border border-borderMetal text-slate-300 hover:border-cyanGlow transition">
-                ARP STATUS (CC 58)
-              </button>
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 place-items-center" id="group-arp"></div>
-          </div>
-
-          <!-- Sequencer Subpanel -->
-          <div class="hw-subpanel p-3 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold text-amberGlow">SEQUENCER CONTROLS</span>
-              <!-- Quick Transport / Action Triggers -->
-              <div class="flex flex-wrap gap-1.5">
-                <button data-cc="72" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-rose-950/60 hover:bg-rose-800/70 border border-rose-700/60 text-rose-200">● REC (72)</button>
-                <button data-cc="68" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200">MUTE (68)</button>
-                <button data-cc="70" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200">HOLD (70)</button>
-                <button data-cc="71" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-200">LOOP (71)</button>
-                <button data-cc="69" data-val="127" class="seq-trigger-btn px-2 py-1 rounded text-[11px] font-mono bg-amberGlow/20 hover:bg-amberGlow/30 border border-amberGlow/50 text-amberGlow">CLEAR (69)</button>
-              </div>
-            </div>
-            <div class="grid grid-cols-3 sm:grid-cols-7 gap-2 place-items-center" id="group-seq"></div>
-          </div>
+    <!-- 64-Step Overview & Bar Selector -->
+    <section class="overview-wrap">
+      <div class="overview-header">
+        <div class="bar-tabs" id="barTabs">
+          <button class="bar-tab active" data-bar="0">Bar 1 (1–16)</button>
+          <button class="bar-tab" data-bar="1">Bar 2 (17–32)</button>
+          <button class="bar-tab" data-bar="2">Bar 3 (33–48)</button>
+          <button class="bar-tab" data-bar="3">Bar 4 (49–64)</button>
         </div>
-
-        <!-- Performance, X/Y Joystick & System Messages (5 cols) -->
-        <div class="lg:col-span-5 hw-panel p-4 space-y-4">
-          <div class="flex items-center justify-between border-b border-borderMetal pb-2">
-            <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-amberGlow"></span>
-              <h2 class="text-xs font-bold uppercase tracking-widest text-amberGlow">8. X/Y Joystick, Pedals &amp; System</h2>
-            </div>
-            <span class="text-[10px] font-mono text-slate-400">CC 1, 116, 117, 118</span>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
-            <!-- Virtual X/Y Joystick -->
-            <div class="flex flex-col items-center gap-2">
-              <div id="joystick-pad" class="joystick-arena w-44 h-44 rounded-xl relative flex items-center justify-center shadow-inner">
-                <!-- Crosshairs -->
-                <div class="absolute inset-x-0 h-[1px] bg-borderMetal pointer-events-none"></div>
-                <div class="absolute inset-y-0 w-[1px] bg-borderMetal pointer-events-none"></div>
-                <span class="absolute top-1.5 text-[9px] font-mono text-cyanGlow pointer-events-none">Y+ (CC 1)</span>
-                <span class="absolute bottom-1.5 text-[9px] font-mono text-slate-400 pointer-events-none">Y- (CC 118)</span>
-                <span class="absolute left-1.5 text-[9px] font-mono text-slate-400 pointer-events-none">X- (117)</span>
-                <span class="absolute right-1.5 text-[9px] font-mono text-amberGlow pointer-events-none">X+ (116)</span>
-                <!-- Puck -->
-                <div id="joystick-puck" class="w-7 h-7 rounded-full bg-gradient-to-br from-cyanGlow to-blue-600 border-2 border-white shadow-[0_0_15px_rgba(0,229,255,0.8)] absolute pointer-events-none" style="left: calc(50% - 14px); top: calc(50% - 14px);"></div>
-              </div>
-              <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                <input type="checkbox" id="joystick-spring" checked class="accent-cyanGlow rounded" />
-                <span>Spring-return to center</span>
-              </label>
-            </div>
-
-            <!-- Pedals, Bank Change & System Buttons -->
-            <div class="space-y-3">
-              <div class="grid grid-cols-3 gap-2 place-items-center" id="group-perf-knobs"></div>
-              
-              <div class="hw-subpanel p-2.5 space-y-2">
-                <span class="text-[10px] font-mono uppercase text-slate-400 block">System &amp; MIDI Mode Commands</span>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button data-sys-cc="125" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-panelLight hover:bg-cyanGlow/20 border border-borderMetal hover:border-cyanGlow text-cyanGlow transition">Omni On (125)</button>
-                  <button data-sys-cc="124" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-panelLight hover:bg-slate-700 border border-borderMetal text-slate-300 transition">Omni Off (124)</button>
-                  <button data-sys-cc="121" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-panelLight hover:bg-amberGlow/20 border border-borderMetal hover:border-amberGlow text-amberGlow transition">Reset CCs (121)</button>
-                  <button data-sys-cc="120" class="sys-cc-btn px-2 py-1.5 rounded text-[11px] font-mono bg-rose-950/60 hover:bg-rose-800/70 border border-rose-700/60 text-rose-200 transition">Sound Off (120)</button>
-                </div>
-              </div>
-            </div>
-          </div>
+        <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted);">
+          Click overview to jump bar &middot; Drag velocity bars &middot; Draw directly on 64-step CC curves
         </div>
-
       </div>
+      <div class="overview-strip" id="overviewStrip"></div>
     </section>
 
+    <!-- Active 16-Step Bar Sequencer -->
+    <section class="sequencer-section">
+      <div class="step-grid" id="stepGrid"></div>
+    </section>
+
+    <!-- 12 Model:Samples CC Automation Lanes -->
+    <section class="cc-lanes" id="ccLanes"></section>
+
+    <!-- Status Bar -->
+    <footer class="status-bar">
+      <div>
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText">Ready &mdash; built-in preview synth enabled.</span>
+      </div>
+      <div id="stepStatus">Step 01/64 &middot; Bar 1</div>
+      <div id="ccStatus">Active CC Lanes: 12/12</div>
+    </footer>
   </main>
+</div>
 
-  <!-- BOTTOM AUDITION KEYBOARD BAR (ALWAYS ACCESSIBLE) -->
-  <footer class="bg-[#0d1118] border-t border-borderMetal px-3 py-2.5 mt-auto">
-    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-      
-      <!-- Octave & Velocity Controls -->
-      <div class="flex items-center gap-3">
-        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider">Audition Keys</span>
-        <div class="flex items-center gap-1 bg-chassis border border-borderMetal rounded-md p-1">
-          <button id="btn-oct-down" class="px-2 py-0.5 text-xs font-mono bg-panel hover:bg-panelLight rounded text-slate-300">- Oct</button>
-          <span id="kbd-octave-display" class="px-2 text-xs font-mono text-cyanGlow font-bold">C3</span>
-          <button id="btn-oct-up" class="px-2 py-0.5 text-xs font-mono bg-panel hover:bg-panelLight rounded text-slate-300">+ Oct</button>
-        </div>
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10px] font-mono text-slate-400">VEL:</span>
-          <input type="range" id="kbd-velocity" min="1" max="127" value="100" class="w-20 accent-cyanGlow cursor-pointer" />
-          <span id="kbd-vel-val" class="text-[11px] font-mono text-slate-300 w-6">100</span>
-        </div>
-      </div>
+<div class="toast" id="toast"></div>
 
-      <!-- Interactive 2-Octave Mini Keyboard -->
-      <div id="mini-keyboard" class="relative h-14 w-full sm:w-[540px] flex select-none">
-        <!-- Keys generated by JS -->
-      </div>
+<script>
+(() => {
+  'use strict';
 
-      <!-- Sustain Pedal Hold Button -->
-      <div class="flex items-center gap-2">
-        <button id="btn-sustain-hold" class="px-3 py-2 rounded-lg text-xs font-mono font-semibold bg-panel border border-borderMetal text-slate-300 hover:border-amberGlow transition">
-          SUSTAIN (CC 64): OFF
-        </button>
-      </div>
+  const TOTAL_STEPS = 64;
+  const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+  const SCALES = {
+    minor: [0, 2, 3, 5, 7, 8, 10],
+    phrygian: [0, 1, 3, 5, 7, 8, 10],
+    dorian: [0, 2, 3, 5, 7, 9, 10],
+    pentatonic: [0, 3, 5, 7, 10],
+    wholetone: [0, 2, 4, 6, 8, 10]
+  };
 
-    </div>
-  </footer>
+  // Accurate Elektron Model:Samples CC numbers
+  const CC_DEFS = [
+    { key: 'pitch',       name: 'Pitch',            cc: 65,  enabled: true, min: 52, max: 76,  def: 64 },
+    { key: 'decay',       name: 'Decay',            cc: 80,  enabled: true, min: 18, max: 96,  def: 54 },
+    { key: 'sampleStart', name: 'Sample Start',     cc: 19,  enabled: true, min: 0,  max: 68,  def: 0  },
+    { key: 'sampleLen',   name: 'Sample Length',    cc: 20,  enabled: true, min: 28, max: 127, def: 96 },
+    { key: 'cutoff',      name: 'Filter Cutoff',    cc: 74,  enabled: true, min: 16, max: 116, def: 64 },
+    { key: 'resonance',   name: 'Filter Resonance', cc: 71,  enabled: true, min: 8,  max: 88,  def: 36 },
+    { key: 'lfoSpeed',    name: 'LFO Speed',        cc: 102, enabled: true, min: 12, max: 110, def: 48 },
+    { key: 'lfoDepth',    name: 'LFO Depth',        cc: 109, enabled: true, min: 0,  max: 92,  def: 28 },
+    { key: 'delaySend',   name: 'Delay Send',       cc: 12,  enabled: true, min: 0,  max: 94,  def: 26 },
+    { key: 'reverbSend',  name: 'Reverb Send',      cc: 13,  enabled: true, min: 0,  max: 84,  def: 18 },
+    { key: 'overdrive',   name: 'Overdrive / Vol',  cc: 17,  enabled: true, min: 18, max: 96,  def: 42 },
+    { key: 'chance',      name: 'Chance / Prob',    cc: 14,  enabled: true, min: 64, max: 127, def: 116 }
+  ];
 
-  <!-- ======================================================================= -->
-  <!-- APPLICATION LOGIC (WEB MIDI DIN ENGINE + UI + PATCH LIBRARIAN)          -->
-  <!-- ======================================================================= -->
-  <script>
-    /**
-     * MODAL COBALT8 / COBALT8M COMPLETE MIDI CC SPECIFICATION
-     * Strictly mapped to every parameter in the user's CC reference PDF.
-     */
-    const COBALT8_PARAMS = [
-      // 1. Oscillators & Voice
-      { cc: 62, name: 'Osc1 Algo', group: 'osc1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 16, name: 'Osc1 Param A', group: 'osc1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 19, name: 'Osc1 Param B', group: 'osc1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 14, name: 'Osc1 Tune', group: 'osc1-tune', default: 64, color: 'cyan', bipolar: true },
-      { cc: 15, name: 'Osc1 Fine', group: 'osc1-tune', default: 64, color: 'cyan', bipolar: true },
+  // Application State
+  const state = {
+    isPlaying: false,
+    currentStep: 0,
+    viewBar: 0,
+    bpm: 128,
+    swing: 54,
+    midiChannel: 0, // 0-indexed (Ch 1)
+    rootNote: 5,    // F
+    baseOctave: 2,
+    scale: 'minor',
+    preset: 'bass',
+    synthEnabled: true,
+    steps: Array.from({ length: TOTAL_STEPS }, () => ({ active: false, note: 41, velocity: 100 })),
+    ccLanes: CC_DEFS.map(d => ({
+      ...d,
+      values: new Array(TOTAL_STEPS).fill(d.def)
+    }))
+  };
 
-      { cc: 63, name: 'Osc2 Algo', group: 'osc2', default: 0, color: 'amber', bipolar: false },
-      { cc: 17, name: 'Osc2 Param A', group: 'osc2', default: 0, color: 'amber', bipolar: false },
-      { cc: 20, name: 'Osc2 Param B', group: 'osc2', default: 0, color: 'amber', bipolar: false },
-      { cc: 30, name: 'Osc2 Tune', group: 'osc2-tune', default: 64, color: 'amber', bipolar: true },
-      { cc: 31, name: 'Osc2 Fine', group: 'osc2-tune', default: 64, color: 'amber', bipolar: true },
+  // Web MIDI State
+  let midiAccess = null;
+  let selectedOutput = null;
 
-      { cc: 18, name: 'Osc Mix', group: 'voice-top', default: 64, color: 'cyan', bipolar: true },
-      { cc: 9,  name: 'Voice Mode', group: 'voice-top', default: 0, color: 'amber', bipolar: false },
-      { cc: 5,  name: 'Glide', group: 'voice-top', default: 64, color: 'cyan', bipolar: true },
-      { cc: 40, name: 'Octave', group: 'voice-bottom', default: 64, color: 'cyan', bipolar: true },
-      { cc: 75, name: 'Transpose', group: 'voice-bottom', default: 64, color: 'cyan', bipolar: true },
-      { cc: 96, name: 'Chord Mode', group: 'voice-bottom', default: 0, color: 'amber', bipolar: false },
+  // Web Audio Preview Synth State
+  let audioCtx = null;
+  let masterGain = null;
+  let delayNode = null;
+  let delayFeedback = null;
+  let delayWet = null;
+  let timerId = null;
 
-      // 2. Filter
-      { cc: 34, name: 'Cutoff', group: 'filter', default: 100, color: 'cyan', bipolar: false },
-      { cc: 35, name: 'Resonance', group: 'filter', default: 15, color: 'amber', bipolar: false },
-      { cc: 33, name: 'Morph', group: 'filter', default: 0, color: 'cyan', bipolar: false },
-      { cc: 42, name: 'Filter Type', group: 'filter', default: 0, color: 'amber', bipolar: false },
+  // DOM Elements
+  const $ = id => document.getElementById(id);
+  const elMidiOutput = $('midiOutput');
+  const elMidiChannel = $('midiChannel');
+  const elMidiReadyTag = $('midiReadyTag');
+  const elBpmSlider = $('bpmSlider');
+  const elSwingSlider = $('swingSlider');
+  const elBpmVal = $('bpmVal');
+  const elSwingVal = $('swingVal');
+  const elClockReadout = $('clockReadout');
+  const elRootSelect = $('rootSelect');
+  const elOctaveSelect = $('octaveSelect');
+  const elScaleSelect = $('scaleSelect');
+  const elScaleTag = $('scaleTag');
+  const elOverviewStrip = $('overviewStrip');
+  const elStepGrid = $('stepGrid');
+  const elCcLanes = $('ccLanes');
+  const elStatusDot = $('statusDot');
+  const elStatusText = $('statusText');
+  const elStepStatus = $('stepStatus');
+  const elCcStatus = $('ccStatus');
+  const elToast = $('toast');
 
-      // 3. Envelopes (FEG, AEG, MEG & Global)
-      { cc: 22, name: 'FEG Attack', group: 'feg', default: 5, color: 'cyan', bipolar: false },
-      { cc: 23, name: 'FEG Decay', group: 'feg', default: 45, color: 'cyan', bipolar: false },
-      { cc: 24, name: 'FEG Sustain', group: 'feg', default: 60, color: 'cyan', bipolar: false },
-      { cc: 25, name: 'FEG Release', group: 'feg', default: 35, color: 'cyan', bipolar: false },
-      { cc: 32, name: 'FEG Amount', group: 'feg', default: 85, color: 'amber', bipolar: true },
-      { cc: 81, name: 'FEG Type', group: 'feg', default: 0, color: 'cyan', bipolar: false },
+  function showToast(msg) {
+    elToast.textContent = msg;
+    elToast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => elToast.classList.remove('show'), 2200);
+  }
 
-      { cc: 26, name: 'AEG Attack', group: 'aeg', default: 2, color: 'amber', bipolar: false },
-      { cc: 27, name: 'AEG Decay', group: 'aeg', default: 50, color: 'amber', bipolar: false },
-      { cc: 28, name: 'AEG Sustain', group: 'aeg', default: 100, color: 'amber', bipolar: false },
-      { cc: 29, name: 'AEG Release', group: 'aeg', default: 30, color: 'amber', bipolar: false },
-      { cc: 51, name: 'AEG Depth', group: 'aeg', default: 127, color: 'cyan', bipolar: false },
-      { cc: 80, name: 'AEG Type', group: 'aeg', default: 0, color: 'amber', bipolar: false },
+  function clamp(v, min, max) {
+    return Math.max(min, Math.min(max, v));
+  }
 
-      { cc: 43, name: 'MEG Attack', group: 'meg', default: 10, color: 'violet', bipolar: false },
-      { cc: 44, name: 'MEG Decay', group: 'meg', default: 50, color: 'violet', bipolar: false },
-      { cc: 45, name: 'MEG Sustain', group: 'meg', default: 64, color: 'violet', bipolar: false },
-      { cc: 46, name: 'MEG Release', group: 'meg', default: 40, color: 'violet', bipolar: false },
-      { cc: 49, name: 'MEG Depth', group: 'meg', default: 64, color: 'amber', bipolar: true },
-      { cc: 82, name: 'MEG Type', group: 'meg', default: 0, color: 'violet', bipolar: false },
+  function midiToName(midi) {
+    const n = NOTE_NAMES[midi % 12];
+    const oct = Math.floor(midi / 12) - 1;
+    return `${n}${oct}`;
+  }
 
-      { cc: 84, name: 'All Attack', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-      { cc: 85, name: 'All Decay', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-      { cc: 86, name: 'All Sustain', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
-      { cc: 87, name: 'All Release', group: 'all-eg', default: 64, color: 'cyan', bipolar: true },
+  function midiToFreq(midi) {
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
 
-      // 4. LFOs (1, 2 & 3)
-      { cc: 36, name: 'LFO1 Rate', group: 'lfo1', default: 45, color: 'cyan', bipolar: false },
-      { cc: 37, name: 'LFO1 Depth', group: 'lfo1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 39, name: 'LFO1 Shape', group: 'lfo1', default: 0, color: 'cyan', bipolar: false },
-      { cc: 52, name: 'LFO1 Sync', group: 'lfo1', default: 0, color: 'amber', bipolar: false },
-      { cc: 56, name: 'LFO1 Mode', group: 'lfo1', default: 0, color: 'cyan', bipolar: false },
+  function getScaleNotes(octaves = 2) {
+    const intervals = SCALES[state.scale] || SCALES.minor;
+    const base = (state.baseOctave + 1) * 12 + state.rootNote;
+    const notes = [];
+    for (let o = 0; o < octaves; o++) {
+      for (const iv of intervals) {
+        const n = base + o * 12 + iv;
+        if (n >= 12 && n <= 108) notes.push(n);
+      }
+    }
+    return notes;
+  }
 
-      { cc: 47, name: 'LFO2 Rate', group: 'lfo2', default: 55, color: 'amber', bipolar: false },
-      { cc: 48, name: 'LFO2 Depth', group: 'lfo2', default: 0, color: 'amber', bipolar: false },
-      { cc: 50, name: 'LFO2 Shape', group: 'lfo2', default: 0, color: 'amber', bipolar: false },
-      { cc: 54, name: 'LFO2 Sync', group: 'lfo2', default: 0, color: 'cyan', bipolar: false },
-      { cc: 57, name: 'LFO2 Mode', group: 'lfo2', default: 0, color: 'amber', bipolar: false },
+  function getCCLane(key) {
+    return state.ccLanes.find(l => l.key === key);
+  }
 
-      { cc: 3,  name: 'LFO3 Rate', group: 'lfo3', default: 60, color: 'violet', bipolar: false },
-      { cc: 13, name: 'LFO3 Depth', group: 'lfo3', default: 0, color: 'violet', bipolar: false },
-      { cc: 21, name: 'LFO3 Shape', group: 'lfo3', default: 0, color: 'violet', bipolar: false },
+  // ---- Smooth Evolving Curve Generator ----
+  function generateSmoothCurve(min, max, mode = 'wave') {
+    const arr = new Array(TOTAL_STEPS);
+    const range = max - min;
+    const freq1 = 1 + Math.floor(Math.random() * 3);
+    const freq2 = 2 + Math.floor(Math.random() * 5);
+    const phase1 = Math.random() * Math.PI * 2;
+    const phase2 = Math.random() * Math.PI * 2;
+    let walk = 0.5;
 
-      // 5. FX & Audio / Gain
-      { cc: 73,  name: 'FX Amount', group: 'fx-audio', default: 40, color: 'cyan', bipolar: false },
-      { cc: 41,  name: 'Delay Mode', group: 'fx-audio', default: 0, color: 'amber', bipolar: false },
-      { cc: 55,  name: 'Delay Sync', group: 'fx-audio', default: 0, color: 'amber', bipolar: false },
-      { cc: 83,  name: 'Audio In', group: 'fx-audio', default: 0, color: 'cyan', bipolar: false },
-      { cc: 119, name: 'Patch Gain', group: 'fx-audio', default: 64, color: 'amber', bipolar: false },
-      { cc: 7,   name: 'Main Volume', group: 'fx-audio', default: 110, color: 'cyan', bipolar: false },
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const t = i / TOTAL_STEPS;
+      let norm = 0.5;
+      if (mode === 'wave') {
+        norm = 0.5 + 0.34 * Math.sin(t * Math.PI * 2 * freq1 + phase1)
+                   + 0.16 * Math.cos(t * Math.PI * 2 * freq2 + phase2);
+      } else if (mode === 'ramp') {
+        norm = ((i % 16) / 15) * 0.65 + (0.35 * (0.5 + 0.5 * Math.sin(t * Math.PI * 2 + phase1)));
+      } else if (mode === 'walk') {
+        walk = clamp(walk + (Math.random() - 0.5) * 0.24, 0, 1);
+        norm = walk;
+      } else if (mode === 'step') {
+        if (i % 4 === 0) walk = Math.random();
+        norm = clamp(walk + (Math.random() - 0.5) * 0.08, 0, 1);
+      }
+      arr[i] = Math.round(clamp(min + norm * range, 0, 127));
+    }
+    return arr;
+  }
 
-      // 6. Arpeggiator & Sequencer
-      { cc: 58, name: 'Arp Status', group: 'arp', default: 0, color: 'cyan', bipolar: false },
-      { cc: 53, name: 'Arp Gate', group: 'arp', default: 64, color: 'cyan', bipolar: false },
-      { cc: 59, name: 'Arp Octave', group: 'arp', default: 0, color: 'amber', bipolar: false },
-      { cc: 60, name: 'Arp Dir', group: 'arp', default: 0, color: 'amber', bipolar: false },
-      { cc: 61, name: 'Arp Div', group: 'arp', default: 64, color: 'cyan', bipolar: false },
-      { cc: 78, name: 'Swing', group: 'arp', default: 64, color: 'amber', bipolar: true },
+  // ---- Preset Generators ----
+  function generateDeepRollingBass() {
+    state.preset = 'bass';
+    $('btnPresetBass').classList.add('active');
+    $('btnPresetMelodic').classList.remove('active');
 
-      { cc: 67, name: 'Seq Length', group: 'seq', default: 127, color: 'amber', bipolar: false },
-      { cc: 79, name: 'Seq Quantise', group: 'seq', default: 0, color: 'cyan', bipolar: false },
-      { cc: 68, name: 'Seq Mute', group: 'seq', default: 0, color: 'amber', bipolar: false },
-      { cc: 70, name: 'Seq Hold', group: 'seq', default: 0, color: 'cyan', bipolar: false },
-      { cc: 71, name: 'Seq Loop', group: 'seq', default: 0, color: 'cyan', bipolar: false },
-      { cc: 72, name: 'Seq Record', group: 'seq', default: 0, color: 'amber', bipolar: false },
-      { cc: 69, name: 'Seq Clear', group: 'seq', default: 0, color: 'amber', bipolar: false },
+    const scale = getScaleNotes(2);
+    const root = scale[0];
+    const fifth = scale[4] || (root + 7);
+    const oct = scale[7] || (root + 12);
 
-      // 8. Performance Knobs
-      { cc: 0,  name: 'Bank Change', group: 'perf-knobs', default: 0, color: 'cyan', bipolar: false },
-      { cc: 11, name: 'Expr Pedal', group: 'perf-knobs', default: 0, color: 'amber', bipolar: false },
-      { cc: 64, name: 'Sustain', group: 'perf-knobs', default: 0, color: 'cyan', bipolar: false },
-    ];
+    // Classic rolling 16th-note techno/acid bass groove over 64 steps
+    const pattern = [1,0,1,1, 1,0,1,1, 1,0,1,1, 1,1,0,1];
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const bar = Math.floor(i / 16);
+      const pos = i % 16;
+      const active = pattern[pos] === 1 || (bar === 3 && pos === 14);
+      let note = root;
+      if (pos % 4 === 2 && Math.random() < 0.38) note = oct;
+      else if (pos === 11 || pos === 15) note = scale[Math.floor(Math.random() * 4)];
+      else if (bar % 2 === 1 && pos === 7) note = fifth;
 
-    // 7. Modulation Matrix Slots (1-8)
-    const MOD_MATRIX_SLOTS = [
-      { slot: 1, srcCC: 100, dstCC: 108, depCC: 88 },
-      { slot: 2, srcCC: 101, dstCC: 109, depCC: 89 },
-      { slot: 3, srcCC: 102, dstCC: 110, depCC: 90 },
-      { slot: 4, srcCC: 103, dstCC: 111, depCC: 91 },
-      { slot: 5, srcCC: 104, dstCC: 112, depCC: 92 },
-      { slot: 6, srcCC: 105, dstCC: 113, depCC: 93 },
-      { slot: 7, srcCC: 106, dstCC: 114, depCC: 94 },
-      { slot: 8, srcCC: 107, dstCC: 115, depCC: 95 },
-    ];
+      const accent = (pos === 0 || pos === 3 || pos === 6 || pos === 10 || pos === 14);
+      const velocity = accent
+        ? 106 + Math.floor(Math.random() * 19)
+        : 64 + Math.floor(Math.random() * 28);
 
-    // Global State
-    const state = {
-      midiAccess: null,
-      midiOut: null,
-      midiIn: null,
-      channel: 0, // 0-indexed (0 = Channel 1)
-      ccValues: {},
-      knobElements: {}, // Map CC -> { arc, pointer, valText, defaultVal, color, bipolar }
-      activeEG: 'FEG',
-      baseOctave: 48, // C3
-      sustainOn: false,
-      savedPatches: {}
-    };
+      state.steps[i] = { active, note, velocity };
+    }
 
-    // Initialize default CC values
-    COBALT8_PARAMS.forEach(p => { state.ccValues[p.cc] = p.default; });
-    MOD_MATRIX_SLOTS.forEach(s => {
-      state.ccValues[s.srcCC] = 0;
-      state.ccValues[s.dstCC] = 0;
-      state.ccValues[s.depCC] = 64; // Bipolar center
+    // Evolving CC automation tailored for rolling bass
+    state.ccLanes.forEach(lane => {
+      if (lane.key === 'cutoff') {
+        lane.min = 18; lane.max = 112;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'wave');
+      } else if (lane.key === 'decay') {
+        lane.min = 24; lane.max = 88;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'ramp');
+      } else if (lane.key === 'pitch') {
+        lane.min = 62; lane.max = 66;
+        lane.values = new Array(TOTAL_STEPS).fill(64);
+        for (let i = 0; i < TOTAL_STEPS; i += 8) {
+          if (Math.random() < 0.35) lane.values[i] = 64 + (Math.random() < 0.5 ? 2 : -2);
+        }
+      } else if (lane.key === 'overdrive') {
+        lane.min = 28; lane.max = 92;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'wave');
+      } else if (lane.key === 'delaySend') {
+        lane.min = 0; lane.max = 58;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'step');
+      } else if (lane.key === 'reverbSend') {
+        lane.min = 0; lane.max = 36;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'wave');
+      } else if (lane.key === 'chance') {
+        lane.min = 96; lane.max = 127;
+        lane.values = new Array(TOTAL_STEPS).fill(124);
+      } else {
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'wave');
+      }
     });
-    // Joystick & Perf defaults
-    [1, 116, 117, 118].forEach(cc => { state.ccValues[cc] = 0; });
 
-    // =========================================================================
-    // WEB MIDI ENGINE (5-PIN DIN OPTIMIZED)
-    // =========================================================================
-    async function initWebMIDI() {
-      if (!navigator.requestMIDIAccess) {
-        showToast('Web MIDI API not supported in this browser. Use Chrome, Edge, or Opera.', 'error');
-        updateMonitor('WEB MIDI UNSUPPORTED');
-        return;
-      }
-      try {
-        state.midiAccess = await navigator.requestMIDIAccess({ sysex: false });
-        populateMIDIPorts();
-        state.midiAccess.onstatechange = () => populateMIDIPorts();
-        showToast('Web MIDI Ready. Select your 5-pin DIN interface.', 'success');
-      } catch (err) {
-        console.error('MIDI Access Error:', err);
-        showToast('MIDI permission denied or blocked.', 'error');
-      }
+    renderAll();
+    showToast('Generated: Deep Rolling Bass (64 steps)');
+  }
+
+  function generateHypnoticMelodic() {
+    state.preset = 'melodic';
+    $('btnPresetMelodic').classList.add('active');
+    $('btnPresetBass').classList.remove('active');
+
+    const scale = getScaleNotes(2);
+    // Polymetric 5/7/11 motif accents inside 64 steps
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const m5 = i % 5 === 0;
+      const m7 = i % 7 === 0;
+      const m11 = i % 11 === 0;
+      const active = m5 || m7 || m11 || (i % 8 === 3 && Math.random() < 0.6);
+      const deg = (i * 3 + Math.floor(i / 5) * 2) % scale.length;
+      const note = scale[deg];
+      const velocity = m11 ? 116 : m7 ? 98 : 74 + Math.floor(Math.random() * 24);
+      state.steps[i] = { active, note, velocity };
     }
 
-    function populateMIDIPorts() {
-      const outSelect = document.getElementById('midi-out-select');
-      const inSelect = document.getElementById('midi-in-select');
-      const prevOut = outSelect.value;
-      const prevIn = inSelect.value;
-
-      outSelect.innerHTML = '<option value="">-- Select MIDI Out --</option>';
-      inSelect.innerHTML = '<option value="">-- None (1-Way DIN) --</option>';
-
-      state.midiAccess.outputs.forEach((port) => {
-        const opt = document.createElement('option');
-        opt.value = port.id;
-        opt.textContent = port.name;
-        outSelect.appendChild(opt);
-      });
-
-      state.midiAccess.inputs.forEach((port) => {
-        const opt = document.createElement('option');
-        opt.value = port.id;
-        opt.textContent = port.name;
-        inSelect.appendChild(opt);
-      });
-
-      // Restore previous selection or auto-select first available output
-      if (prevOut && state.midiAccess.outputs.has(prevOut)) {
-        outSelect.value = prevOut;
-      } else if (state.midiAccess.outputs.size > 0) {
-        const firstOut = state.midiAccess.outputs.values().next().value;
-        outSelect.value = firstOut.id;
-      }
-      selectMIDIOut(outSelect.value);
-
-      if (prevIn && state.midiAccess.inputs.has(prevIn)) {
-        inSelect.value = prevIn;
-        selectMIDIIn(prevIn);
-      }
-    }
-
-    function selectMIDIOut(portId) {
-      state.midiOut = portId ? state.midiAccess.outputs.get(portId) : null;
-      if (state.midiOut) {
-        updateMonitor(`OUT: ${state.midiOut.name}`);
-      }
-    }
-
-    function selectMIDIIn(portId) {
-      if (state.midiIn) {
-        state.midiIn.onmidimessage = null;
-      }
-      state.midiIn = portId ? state.midiAccess.inputs.get(portId) : null;
-      if (state.midiIn) {
-        state.midiIn.onmidimessage = handleIncomingMIDI;
-        showToast(`2-Way Sync enabled on ${state.midiIn.name}`, 'info');
-      }
-    }
-
-    function sendCC(cc, value, updateUI = false) {
-      const clamped = Math.max(0, Math.min(127, Math.round(value)));
-      state.ccValues[cc] = clamped;
-
-      if (updateUI) {
-        updateKnobVisual(cc, clamped);
-      }
-      updateVisualizersForCC(cc);
-
-      // Transmit over Web MIDI Out
-      if (state.midiOut) {
-        const status = 0xB0 | (state.channel & 0x0F);
-        state.midiOut.send([status, cc & 0x7F, clamped]);
-        blinkLED('led-tx', 'led-cyan');
-        updateMonitor(`TX CH${state.channel + 1} // CC ${cc} → ${clamped}`);
-      }
-    }
-
-    function sendNoteOn(note, velocity = 100) {
-      if (!state.midiOut) return;
-      const status = 0x90 | (state.channel & 0x0F);
-      state.midiOut.send([status, note & 0x7F, velocity & 0x7F]);
-      blinkLED('led-tx', 'led-cyan');
-      updateMonitor(`TX NOTE ON // #${note} VEL ${velocity}`);
-    }
-
-    function sendNoteOff(note) {
-      if (!state.midiOut) return;
-      const status = 0x80 | (state.channel & 0x0F);
-      state.midiOut.send([status, note & 0x7F, 0]);
-      blinkLED('led-tx', 'led-cyan');
-    }
-
-    function handleIncomingMIDI(event) {
-      const [status, data1, data2] = event.data;
-      const msgType = status & 0xF0;
-      const msgCh = status & 0x0F;
-
-      if (msgCh !== state.channel) return;
-
-      if (msgType === 0xB0) {
-        // Incoming CC from COBALT8M DIN Out
-        blinkLED('led-rx', 'led-amber');
-        state.ccValues[data1] = data2;
-        updateKnobVisual(data1, data2);
-        updateVisualizersForCC(data1);
-        updateMonitor(`RX CH${msgCh + 1} // CC ${data1} ← ${data2}`);
-      }
-    }
-
-    function blinkLED(id, activeClass) {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.classList.remove('led-off');
-      el.classList.add(activeClass);
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => {
-        el.classList.remove(activeClass);
-        el.classList.add('led-off');
-      }, 90);
-    }
-
-    function updateMonitor(text) {
-      const el = document.getElementById('midi-monitor-text');
-      if (el) el.textContent = text;
-    }
-
-    // =========================================================================
-    // ROTARY KNOB COMPONENT BUILDER (SVG + DRAG + WHEEL + DOUBLE-CLICK)
-    // =========================================================================
-    function createKnobElement({ cc, name, defaultVal, color = 'cyan', bipolar = false, size = 50 }) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'knob-control flex flex-col items-center gap-1 p-1 rounded-lg hover:bg-white/[0.02] transition w-full max-w-[76px]';
-      wrapper.title = `${name} (MIDI CC ${cc}) — Drag vertically, scroll wheel, or double-click to reset`;
-
-      const strokeColor = color === 'amber' ? '#ff9100' : color === 'violet' ? '#b388ff' : '#00e5ff';
-
-      wrapper.innerHTML = `
-        <div class="flex items-center justify-between w-full px-0.5">
-          <span class="text-[9px] font-mono text-slate-500">CC${cc}</span>
-          <span class="knob-val text-[10px] font-mono font-bold text-slate-200">${defaultVal}</span>
-        </div>
-        <div class="relative flex items-center justify-center" style="width:${size}px;height:${size}px;">
-          <svg viewBox="0 0 60 60" class="w-full h-full overflow-visible">
-            <!-- Background Track Arc -->
-            <path d="M 13.5 46.5 A 23 23 0 1 1 46.5 46.5" fill="none" stroke="#1e293b" stroke-width="4.5" stroke-linecap="round" />
-            <!-- Active Value Arc -->
-            <path class="knob-arc" d="" fill="none" stroke="${strokeColor}" stroke-width="4.5" stroke-linecap="round" />
-            <!-- Hardware Cap -->
-            <circle class="knob-cap" cx="30" cy="30" r="17" fill="#131822" stroke="#334155" stroke-width="1.5" />
-            <!-- Indicator Line -->
-            <line class="knob-pointer" x1="30" y1="30" x2="30" y2="15" stroke="${strokeColor}" stroke-width="2.5" stroke-linecap="round" />
-          </svg>
-        </div>
-        <span class="text-[10px] font-medium text-slate-300 text-center leading-tight truncate w-full">${name}</span>
-      `;
-
-      const arc = wrapper.querySelector('.knob-arc');
-      const pointer = wrapper.querySelector('.knob-pointer');
-      const valText = wrapper.querySelector('.knob-val');
-
-      state.knobElements[cc] = { arc, pointer, valText, defaultVal, color, bipolar };
-      updateKnobVisual(cc, state.ccValues[cc] ?? defaultVal);
-
-      // Drag Logic (Mouse + Touch)
-      let startY = 0;
-      let startVal = 0;
-
-      const onPointerMove = (e) => {
-        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-        const deltaY = startY - clientY;
-        const sensitivity = e.shiftKey ? 0.25 : 0.75;
-        const newVal = Math.max(0, Math.min(127, Math.round(startVal + deltaY * sensitivity)));
-        if (newVal !== state.ccValues[cc]) {
-          sendCC(cc, newVal, true);
-        }
-      };
-
-      const onPointerUp = () => {
-        window.removeEventListener('mousemove', onPointerMove);
-        window.removeEventListener('mouseup', onPointerUp);
-        window.removeEventListener('touchmove', onPointerMove);
-        window.removeEventListener('touchend', onPointerUp);
-      };
-
-      const onPointerDown = (e) => {
-        e.preventDefault();
-        startY = e.touches ? e.touches[0].clientY : e.clientY;
-        startVal = state.ccValues[cc] ?? defaultVal;
-        window.addEventListener('mousemove', onPointerMove);
-        window.addEventListener('mouseup', onPointerUp);
-        window.addEventListener('touchmove', onPointerMove, { passive: false });
-        window.addEventListener('touchend', onPointerUp);
-      };
-
-      wrapper.addEventListener('mousedown', onPointerDown);
-      wrapper.addEventListener('touchstart', onPointerDown, { passive: false });
-
-      // Mouse Wheel Support
-      wrapper.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const step = e.deltaY < 0 ? 2 : -2;
-        const next = Math.max(0, Math.min(127, (state.ccValues[cc] ?? defaultVal) + step));
-        sendCC(cc, next, true);
-      }, { passive: false });
-
-      // Double-click to reset to default
-      wrapper.addEventListener('dblclick', () => {
-        sendCC(cc, defaultVal, true);
-      });
-
-      return wrapper;
-    }
-
-    function polarToCartesian(cx, cy, r, angleInDegrees) {
-      const rad = (angleInDegrees - 90) * Math.PI / 180.0;
-      return {
-        x: cx + (r * Math.cos(rad)),
-        y: cy + (r * Math.sin(rad))
-      };
-    }
-
-    function describeArc(cx, cy, r, startAngle, endAngle) {
-      if (Math.abs(endAngle - startAngle) < 0.5) return '';
-      const sweep = endAngle > startAngle ? 1 : 0;
-      const start = polarToCartesian(cx, cy, r, startAngle);
-      const end = polarToCartesian(cx, cy, r, endAngle);
-      const largeArcFlag = Math.abs(endAngle - startAngle) <= 180 ? '0' : '1';
-      return `M ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArcFlag} ${sweep} ${end.x.toFixed(2)} ${end.y.toFixed(2)}`;
-    }
-
-    function updateKnobVisual(cc, val) {
-      const item = state.knobElements[cc];
-      if (!item) return;
-
-      const norm = val / 127; // 0 to 1
-      const minAngle = -135;
-      const maxAngle = 135;
-      const currentAngle = minAngle + norm * (maxAngle - minAngle);
-
-      // Update pointer rotation
-      item.pointer.setAttribute('transform', `rotate(${currentAngle.toFixed(1)} 30 30)`);
-
-      // Update arc
-      if (item.bipolar) {
-        item.arc.setAttribute('d', describeArc(30, 30, 23, 0, currentAngle));
-        const signed = val - 64;
-        item.valText.textContent = signed > 0 ? `+${signed}` : `${signed}`;
+    state.ccLanes.forEach(lane => {
+      if (lane.key === 'sampleStart' || lane.key === 'sampleLen') {
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'walk');
+      } else if (lane.key === 'delaySend') {
+        lane.min = 18; lane.max = 104;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'wave');
+      } else if (lane.key === 'reverbSend') {
+        lane.min = 16; lane.max = 96;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'wave');
+      } else if (lane.key === 'cutoff') {
+        lane.min = 28; lane.max = 118;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'walk');
+      } else if (lane.key === 'chance') {
+        lane.min = 72; lane.max = 127;
+        lane.values = generateSmoothCurve(lane.min, lane.max, 'step');
       } else {
-        item.arc.setAttribute('d', describeArc(30, 30, 23, minAngle, currentAngle));
-        item.valText.textContent = val;
+        lane.values = generateSmoothCurve(lane.min, lane.max, Math.random() < 0.5 ? 'wave' : 'walk');
+      }
+    });
+
+    renderAll();
+    showToast('Generated: Hypnotic Melodic (64 steps)');
+  }
+
+  function evolvePattern() {
+    const scale = getScaleNotes(2);
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const s = state.steps[i];
+      if (Math.random() < 0.14) {
+        s.note = scale[Math.floor(Math.random() * scale.length)];
+      }
+      if (Math.random() < 0.28) {
+        s.velocity = clamp(s.velocity + Math.round((Math.random() - 0.5) * 26), 24, 127);
+      }
+      if (Math.random() < 0.08) {
+        s.active = !s.active;
       }
     }
-
-    // =========================================================================
-    // LIVE SVG VISUALIZERS (FILTER & ENVELOPES)
-    // =========================================================================
-    function updateVisualizersForCC(cc) {
-      // Filter CCs: 33 Morph, 34 Cutoff, 35 Resonance, 42 Type
-      if ([33, 34, 35, 42].includes(cc)) {
-        renderFilterVisualizer();
+    state.ccLanes.forEach(lane => {
+      if (!lane.enabled) return;
+      const span = Math.max(4, Math.round((lane.max - lane.min) * 0.16));
+      for (let i = 0; i < TOTAL_STEPS; i++) {
+        const delta = Math.round((Math.random() - 0.5) * span);
+        lane.values[i] = clamp(lane.values[i] + delta, lane.min, lane.max);
       }
-      // FEG CCs
-      if ([22, 23, 24, 25].includes(cc)) {
-        state.activeEG = 'FEG';
-        renderEGVisualizer();
-      }
-      // AEG CCs
-      if ([26, 27, 28, 29].includes(cc)) {
-        state.activeEG = 'AEG';
-        renderEGVisualizer();
-      }
-      // MEG CCs
-      if ([43, 44, 45, 46].includes(cc)) {
-        state.activeEG = 'MEG';
-        renderEGVisualizer();
-      }
+    });
+    renderAll();
+    showToast('Pattern & CC curves evolved');
+  }
+
+  function chaosCC() {
+    const modes = ['wave', 'ramp', 'walk', 'step'];
+    state.ccLanes.forEach(lane => {
+      if (!lane.enabled) return;
+      const mode = modes[Math.floor(Math.random() * modes.length)];
+      lane.values = generateSmoothCurve(lane.min, lane.max, mode);
+    });
+    renderAll();
+    showToast('Randomized evolving CC curves');
+  }
+
+  function clearNotes() {
+    state.steps.forEach(s => { s.active = false; });
+    renderAll();
+    showToast('Cleared all 64 note triggers');
+  }
+
+  // ---- Web MIDI API ----
+  async function connectMIDI() {
+    if (!navigator.requestMIDIAccess) {
+      elMidiReadyTag.textContent = 'Unsupported browser';
+      elStatusDot.className = 'status-dot warn';
+      elStatusText.textContent = 'Web MIDI API not supported in this browser (use Chrome/Edge).';
+      showToast('Web MIDI not supported');
+      return;
     }
-
-    function renderFilterVisualizer() {
-      const cutoff = state.ccValues[34] ?? 100;
-      const res = state.ccValues[35] ?? 15;
-      const morph = state.ccValues[33] ?? 0;
-
-      const cx = 20 + (cutoff / 127) * 210;
-      const peakY = Math.max(6, 42 - (res / 127) * 36);
-      const morphRatio = morph / 127; // 0 = LP, 0.5 = BP, 1 = HP
-
-      const leftFloor = 42 + morphRatio * 34; // Drops down as morph moves toward HP
-      const rightFloor = 76 - morphRatio * 34; // Rises up as morph moves toward HP
-
-      const d = `M 0 ${leftFloor.toFixed(1)} L ${Math.max(5, cx - 18).toFixed(1)} ${leftFloor.toFixed(1)} Q ${cx.toFixed(1)} ${peakY.toFixed(1)} ${Math.min(255, cx + 18).toFixed(1)} ${rightFloor.toFixed(1)} L 260 ${rightFloor.toFixed(1)}`;
-      const fillD = `${d} L 260 80 L 0 80 Z`;
-
-      document.getElementById('filter-curve').setAttribute('d', d);
-      document.getElementById('filter-fill').setAttribute('d', fillD);
-
-      const modeLabel = morph < 35 ? 'LOWPASS' : morph < 92 ? 'BANDPASS / NOTCH' : 'HIGHPASS';
-      document.getElementById('filter-mode-readout').textContent = `${modeLabel} (${morph})`;
+    try {
+      midiAccess = await navigator.requestMIDIAccess();
+      populateMIDIOutputs();
+      midiAccess.onstatechange = populateMIDIOutputs;
+      elMidiReadyTag.textContent = 'Connected';
+      elStatusDot.className = 'status-dot ok';
+      elStatusText.textContent = 'Web MIDI ready. Select your Model:Samples output.';
+      showToast('Web MIDI connected');
+    } catch (err) {
+      elMidiReadyTag.textContent = 'Denied';
+      elStatusDot.className = 'status-dot warn';
+      elStatusText.textContent = 'MIDI access denied. Preview synth still works.';
+      showToast('MIDI access denied');
     }
+  }
 
-    function renderEGVisualizer() {
-      const labelEl = document.getElementById('active-eg-label');
-      const curveEl = document.getElementById('eg-curve');
-      if (!labelEl || !curveEl) return;
-
-      let a, d, s, r, color;
-      if (state.activeEG === 'AEG') {
-        a = state.ccValues[26]; d = state.ccValues[27]; s = state.ccValues[28]; r = state.ccValues[29];
-        color = '#ff9100';
-      } else if (state.activeEG === 'MEG') {
-        a = state.ccValues[43]; d = state.ccValues[44]; s = state.ccValues[45]; r = state.ccValues[46];
-        color = '#b388ff';
-      } else {
-        a = state.ccValues[22]; d = state.ccValues[23]; s = state.ccValues[24]; r = state.ccValues[25];
-        color = '#00e5ff';
-      }
-
-      labelEl.textContent = state.activeEG;
-      labelEl.style.color = color;
-      curveEl.setAttribute('stroke', color);
-
-      const xA = 4 + (a / 127) * 42;
-      const xD = xA + 6 + (d / 127) * 42;
-      const yS = 28 - (s / 127) * 24;
-      const xS = xD + 22;
-      const xR = Math.min(156, xS + 6 + (r / 127) * 38);
-
-      curveEl.setAttribute('d', `M 4 28 L ${xA.toFixed(1)} 4 L ${xD.toFixed(1)} ${yS.toFixed(1)} L ${xS.toFixed(1)} ${yS.toFixed(1)} L ${xR.toFixed(1)} 28`);
+  function populateMIDIOutputs() {
+    if (!midiAccess) return;
+    const prev = elMidiOutput.value;
+    elMidiOutput.innerHTML = '';
+    const outputs = Array.from(midiAccess.outputs.values());
+    if (outputs.length === 0) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'No MIDI output devices found';
+      elMidiOutput.appendChild(opt);
+      selectedOutput = null;
+      return;
     }
+    outputs.forEach(out => {
+      const opt = document.createElement('option');
+      opt.value = out.id;
+      opt.textContent = out.name || `MIDI Out (${out.id})`;
+      elMidiOutput.appendChild(opt);
+    });
+    const match = outputs.find(o => o.id === prev) || outputs.find(o => /model|elektron|sample/i.test(o.name)) || outputs[0];
+    elMidiOutput.value = match.id;
+    selectedOutput = match;
+  }
 
-    // =========================================================================
-    // BUILD ALL UI PANELS & CONTROLS
-    // =========================================================================
-    function buildAllControls() {
-      // Populate MIDI Channels 1-16
-      const chSelect = document.getElementById('midi-channel');
-      for (let i = 1; i <= 16; i++) {
-        const opt = document.createElement('option');
-        opt.value = i - 1;
-        opt.textContent = `${i}`;
-        chSelect.appendChild(opt);
-      }
-      chSelect.addEventListener('change', (e) => {
-        state.channel = parseInt(e.target.value, 10);
-        updateMonitor(`MIDI CHANNEL SET TO ${state.channel + 1}`);
-      });
+  function sendMIDICC(cc, value) {
+    if (!selectedOutput) return;
+    try {
+      selectedOutput.send([0xB0 | state.midiChannel, cc & 0x7F, value & 0x7F]);
+    } catch (_) {}
+  }
 
-      // Populate Parameter Knobs into their respective containers
-      COBALT8_PARAMS.forEach((param) => {
-        const container = document.getElementById(`group-${param.group}`);
-        if (container) {
-          const knob = createKnobElement({
-            cc: param.cc,
-            name: param.name,
-            defaultVal: param.default,
-            color: param.color,
-            bipolar: param.bipolar,
-            size: param.group.startsWith('lfo') ? 44 : 48
-          });
-          container.appendChild(knob);
-        }
-      });
-
-      // Build 8-Slot Modulation Matrix
-      const modGrid = document.getElementById('mod-matrix-grid');
-      MOD_MATRIX_SLOTS.forEach((slot) => {
-        const card = document.createElement('div');
-        card.className = 'hw-subpanel p-3 space-y-2';
-        card.innerHTML = `
-          <div class="flex items-center justify-between border-b border-borderMetal/70 pb-1.5">
-            <span class="text-xs font-bold text-white">MOD SLOT ${slot.slot}</span>
-            <span class="text-[10px] font-mono text-slate-400">CC ${slot.srcCC}/${slot.dstCC}/${slot.depCC}</span>
-          </div>
-          <div class="grid grid-cols-3 gap-1.5 place-items-center slot-knobs"></div>
-        `;
-        const knobHolder = card.querySelector('.slot-knobs');
-        knobHolder.appendChild(createKnobElement({ cc: slot.srcCC, name: 'Source', defaultVal: 0, color: 'cyan', size: 44 }));
-        knobHolder.appendChild(createKnobElement({ cc: slot.dstCC, name: 'Dest', defaultVal: 0, color: 'amber', size: 44 }));
-        knobHolder.appendChild(createKnobElement({ cc: slot.depCC, name: 'Depth', defaultVal: 64, color: 'violet', bipolar: true, size: 44 }));
-        modGrid.appendChild(card);
-      });
-
-      // Hovering over an EG card switches the live envelope curve preview
-      document.querySelectorAll('[data-eg-preview]').forEach((el) => {
-        el.addEventListener('mouseenter', () => {
-          state.activeEG = el.getAttribute('data-eg-preview');
-          renderEGVisualizer();
-        });
-      });
-
-      renderFilterVisualizer();
-      renderEGVisualizer();
-    }
-
-    // =========================================================================
-    // VIRTUAL X/Y JOYSTICK & MINI AUDITION KEYBOARD
-    // =========================================================================
-    function initJoystick() {
-      const pad = document.getElementById('joystick-pad');
-      const puck = document.getElementById('joystick-puck');
-      const springCheckbox = document.getElementById('joystick-spring');
-      let dragging = false;
-
-      const updateJoystick = (clientX, clientY) => {
-        const rect = pad.getBoundingClientRect();
-        let nx = ((clientX - rect.left) / rect.width) * 2 - 1; // -1 to +1
-        let ny = -(((clientY - rect.top) / rect.height) * 2 - 1); // -1 to +1 (up is +1)
-
-        nx = Math.max(-1, Math.min(1, nx));
-        ny = Math.max(-1, Math.min(1, ny));
-
-        const px = ((nx + 1) / 2) * (rect.width - 28);
-        const py = ((-ny + 1) / 2) * (rect.height - 28);
-        puck.style.left = `${px}px`;
-        puck.style.top = `${py}px`;
-
-        // Map to COBALT8M Joystick CCs: X+ (116), X- (117), Y+ ModWheel (1), Y- (118)
-        const xPlus = nx > 0 ? Math.round(nx * 127) : 0;
-        const xMinus = nx < 0 ? Math.round(-nx * 127) : 0;
-        const yPlus = ny > 0 ? Math.round(ny * 127) : 0;
-        const yMinus = ny < 0 ? Math.round(-ny * 127) : 0;
-
-        if (xPlus !== state.ccValues[116]) sendCC(116, xPlus);
-        if (xMinus !== state.ccValues[117]) sendCC(117, xMinus);
-        if (yPlus !== state.ccValues[1]) sendCC(1, yPlus);
-        if (yMinus !== state.ccValues[118]) sendCC(118, yMinus);
-      };
-
-      const resetJoystick = () => {
-        const rect = pad.getBoundingClientRect();
-        puck.style.left = `${rect.width / 2 - 14}px`;
-        puck.style.top = `${rect.height / 2 - 14}px`;
-        sendCC(116, 0);
-        sendCC(117, 0);
-        sendCC(1, 0);
-        sendCC(118, 0);
-      };
-
-      pad.addEventListener('mousedown', (e) => {
-        dragging = true;
-        updateJoystick(e.clientX, e.clientY);
-      });
-      window.addEventListener('mousemove', (e) => {
-        if (dragging) updateJoystick(e.clientX, e.clientY);
-      });
-      window.addEventListener('mouseup', () => {
-        if (dragging) {
-          dragging = false;
-          if (springCheckbox.checked) resetJoystick();
-        }
-      });
-
-      pad.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        dragging = true;
-        updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-      pad.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        if (dragging) updateJoystick(e.touches[0].clientX, e.touches[0].clientY);
-      }, { passive: false });
-      pad.addEventListener('touchend', () => {
-        dragging = false;
-        if (springCheckbox.checked) resetJoystick();
-      });
-    }
-
-    function initMiniKeyboard() {
-      const kbd = document.getElementById('mini-keyboard');
-      // 2 Octaves (24 semitones: C to B x2)
-      const notesPattern = [
-        { semi: 0, black: false }, { semi: 1, black: true },
-        { semi: 2, black: false }, { semi: 3, black: true },
-        { semi: 4, black: false },
-        { semi: 5, black: false }, { semi: 6, black: true },
-        { semi: 7, black: false }, { semi: 8, black: true },
-        { semi: 9, black: false }, { semi: 10, black: true },
-        { semi: 11, black: false },
-        { semi: 12, black: false }, { semi: 13, black: true },
-        { semi: 14, black: false }, { semi: 15, black: true },
-        { semi: 16, black: false },
-        { semi: 17, black: false }, { semi: 18, black: true },
-        { semi: 19, black: false }, { semi: 20, black: true },
-        { semi: 21, black: false }, { semi: 22, black: true },
-        { semi: 23, black: false }
-      ];
-
-      const whiteKeys = notesPattern.filter(n => !n.black);
-      const whiteWidthPct = 100 / whiteKeys.length;
-      let whiteIndex = 0;
-
-      notesPattern.forEach((n) => {
-        const key = document.createElement('div');
-        if (!n.black) {
-          key.className = 'piano-white h-full cursor-pointer';
-          key.style.width = `${whiteWidthPct}%`;
-          whiteIndex++;
-        } else {
-          key.className = 'piano-black h-[60%] absolute top-0 cursor-pointer';
-          key.style.width = `${whiteWidthPct * 0.62}%`;
-          key.style.left = `${(whiteIndex * whiteWidthPct) - (whiteWidthPct * 0.31)}%`;
-        }
-
-        const triggerOn = (e) => {
-          e.preventDefault();
-          const noteNum = state.baseOctave + n.semi;
-          const vel = parseInt(document.getElementById('kbd-velocity').value, 10);
-          key.classList.add('active');
-          sendNoteOn(noteNum, vel);
-        };
-        const triggerOff = () => {
-          if (!key.classList.contains('active')) return;
-          const noteNum = state.baseOctave + n.semi;
-          key.classList.remove('active');
-          sendNoteOff(noteNum);
-        };
-
-        key.addEventListener('mousedown', triggerOn);
-        key.addEventListener('mouseup', triggerOff);
-        key.addEventListener('mouseleave', triggerOff);
-        key.addEventListener('touchstart', triggerOn, { passive: false });
-        key.addEventListener('touchend', triggerOff);
-
-        kbd.appendChild(key);
-      });
-
-      // Octave Shift & Velocity Readout
-      const updateOctLabel = () => {
-        const oct = Math.floor(state.baseOctave / 12) - 1;
-        document.getElementById('kbd-octave-display').textContent = `C${oct}`;
-      };
-      document.getElementById('btn-oct-down').addEventListener('click', () => {
-        state.baseOctave = Math.max(12, state.baseOctave - 12);
-        updateOctLabel();
-      });
-      document.getElementById('btn-oct-up').addEventListener('click', () => {
-        state.baseOctave = Math.min(84, state.baseOctave + 12);
-        updateOctLabel();
-      });
-      document.getElementById('kbd-velocity').addEventListener('input', (e) => {
-        document.getElementById('kbd-vel-val').textContent = e.target.value;
-      });
-
-      // Sustain Toggle
-      const sustainBtn = document.getElementById('btn-sustain-hold');
-      sustainBtn.addEventListener('click', () => {
-        state.sustainOn = !state.sustainOn;
-        const val = state.sustainOn ? 127 : 0;
-        sendCC(64, val, true);
-        sustainBtn.textContent = `SUSTAIN (CC 64): ${state.sustainOn ? 'ON' : 'OFF'}`;
-        sustainBtn.classList.toggle('border-amberGlow', state.sustainOn);
-        sustainBtn.classList.toggle('text-amberGlow', state.sustainOn);
-      });
-    }
-
-    // =========================================================================
-    // PATCH MANAGEMENT, DIN-SAFE DUMP & ALIEN MUTATOR
-    // =========================================================================
-    async function sendFullPatchDump() {
-      if (!state.midiOut) {
-        showToast('Connect a MIDI Output port first to sync CCs.', 'error');
-        return;
-      }
-      const entries = Object.entries(state.ccValues);
-      showToast(`Syncing ${entries.length} CCs over 5-pin DIN...`, 'info');
-
-      for (const [ccStr, val] of entries) {
-        const cc = parseInt(ccStr, 10);
-        // Skip system reset / panic CCs during patch dump
-        if ([120, 121, 123, 124, 125].includes(cc)) continue;
-        sendCC(cc, val, false);
-        // 5ms pacing prevents 31.25 kbps 5-pin MIDI DIN buffer overflow
-        await new Promise(r => setTimeout(r, 5));
-      }
-      showToast('Full patch synced to COBALT8M!', 'success');
-    }
-
-    function alienMutate() {
-      // Randomizes core synthesis parameters while keeping Master Volume & Pitch safe
-      const synthCCs = [
-        62, 16, 19, 63, 17, 20, 18, 9, // Oscillators & Mix
-        34, 35, 33, 42,                // Filter
-        22, 23, 24, 25, 32,            // FEG
-        26, 27, 28, 29,                // AEG
-        43, 44, 45, 46, 49,            // MEG
-        36, 37, 39, 47, 48, 50, 3, 13, 21, // LFOs 1-3
-        73, 41                         // FX Amount & Delay Mode
-      ];
-
-      synthCCs.forEach((cc) => {
-        let val = Math.floor(Math.random() * 128);
-        // Keep AEG attack & sustain playable
-        if (cc === 26) val = Math.floor(Math.random() * 45);
-        if (cc === 28) val = 45 + Math.floor(Math.random() * 82);
-        if (cc === 34) val = 28 + Math.floor(Math.random() * 95);
-        state.ccValues[cc] = val;
-        updateKnobVisual(cc, val);
-      });
-
-      renderFilterVisualizer();
-      renderEGVisualizer();
-      sendFullPatchDump();
-      showToast('👽 Alien patch generated & transmitted!', 'success');
-    }
-
-    function initPatch() {
-      COBALT8_PARAMS.forEach(p => {
-        state.ccValues[p.cc] = p.default;
-        updateKnobVisual(p.cc, p.default);
-      });
-      MOD_MATRIX_SLOTS.forEach(s => {
-        state.ccValues[s.srcCC] = 0;
-        state.ccValues[s.dstCC] = 0;
-        state.ccValues[s.depCC] = 64;
-        updateKnobVisual(s.srcCC, 0);
-        updateKnobVisual(s.dstCC, 0);
-        updateKnobVisual(s.depCC, 64);
-      });
-      renderFilterVisualizer();
-      renderEGVisualizer();
-      sendFullPatchDump();
-    }
-
-    // LocalStorage & JSON Patch Import/Export
-    function loadSavedPatchesFromStorage() {
-      try {
-        const raw = localStorage.getItem('cobalt8m_web_patches');
-        state.savedPatches = raw ? JSON.parse(raw) : {};
-      } catch {
-        state.savedPatches = {};
-      }
-      refreshPatchDropdown();
-    }
-
-    function refreshPatchDropdown() {
-      const sel = document.getElementById('patch-preset-select');
-      sel.innerHTML = '<option value="">-- Saved Patches --</option>';
-      Object.keys(state.savedPatches).sort().forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.textContent = name;
-        sel.appendChild(opt);
-      });
-    }
-
-    function applyPatchData(ccMap, patchName = 'Loaded Patch') {
-      Object.entries(ccMap).forEach(([ccStr, val]) => {
-        const cc = parseInt(ccStr, 10);
-        state.ccValues[cc] = val;
-        updateKnobVisual(cc, val);
-      });
-      renderFilterVisualizer();
-      renderEGVisualizer();
-      sendFullPatchDump();
-      showToast(`Loaded "${patchName}"`, 'success');
-    }
-
-    // =========================================================================
-    // UI TABS, BUTTON LISTENERS & TOAST NOTIFICATIONS
-    // =========================================================================
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const borderCol = type === 'error' ? 'border-rose-500 text-rose-200' :
-                        type === 'success' ? 'border-cyanGlow text-cyanGlow' :
-                        'border-amberGlow text-amberGlow';
-      toast.className = `bg-panel/95 backdrop-blur border ${borderCol} px-3.5 py-2 rounded-lg shadow-xl text-xs font-medium transition-opacity duration-300`;
-      toast.textContent = message;
-      container.appendChild(toast);
+  function sendMIDINote(note, velocity, durationMs) {
+    if (!selectedOutput) return;
+    try {
+      selectedOutput.send([0x90 | state.midiChannel, note & 0x7F, velocity & 0x7F]);
       setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-      }, 2800);
+        try {
+          selectedOutput.send([0x80 | state.midiChannel, note & 0x7F, 0]);
+        } catch (_) {}
+      }, Math.max(40, durationMs));
+    } catch (_) {}
+  }
+
+  // ---- Built-in Web Audio API Preview Synth ----
+  function initAudio() {
+    if (audioCtx) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return;
     }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    audioCtx = new AC();
+    masterGain = audioCtx.createGain();
+    masterGain.gain.value = 0.28;
 
-    function bindEvents() {
-      // Tab switching
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.tab-btn').forEach(b => {
-            b.classList.remove('active', 'bg-cyanGlow/20', 'text-cyanGlow', 'border-cyanGlow/40');
-            b.classList.add('text-slate-400', 'border-transparent');
-          });
-          btn.classList.add('active', 'bg-cyanGlow/20', 'text-cyanGlow', 'border-cyanGlow/40');
-          btn.classList.remove('text-slate-400', 'border-transparent');
+    delayNode = audioCtx.createDelay(1.0);
+    delayNode.delayTime.value = (60 / state.bpm) * 0.75;
+    delayFeedback = audioCtx.createGain();
+    delayFeedback.gain.value = 0.36;
+    delayWet = audioCtx.createGain();
+    delayWet.gain.value = 0.22;
 
-          const target = btn.getAttribute('data-tab');
-          document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
-          document.getElementById(`tab-${target}`).classList.remove('hidden');
-        });
-      });
+    masterGain.connect(audioCtx.destination);
+    masterGain.connect(delayNode);
+    delayNode.connect(delayFeedback);
+    delayFeedback.connect(delayNode);
+    delayNode.connect(delayWet);
+    delayWet.connect(audioCtx.destination);
+  }
 
-      // MIDI Port Selectors
-      document.getElementById('midi-out-select').addEventListener('change', (e) => selectMIDIOut(e.target.value));
-      document.getElementById('midi-in-select').addEventListener('change', (e) => selectMIDIIn(e.target.value));
-      document.getElementById('btn-rescan-midi').addEventListener('click', initWebMIDI);
+  function triggerPreviewNote(stepIdx, note, velocity) {
+    if (!state.synthEnabled) return;
+    initAudio();
+    if (!audioCtx) return;
 
-      // Patch Toolbar Buttons
-      document.getElementById('btn-send-dump').addEventListener('click', sendFullPatchDump);
-      document.getElementById('btn-alien-mutate').addEventListener('click', alienMutate);
-      document.getElementById('btn-init-patch').addEventListener('click', initPatch);
+    const now = audioCtx.currentTime;
+    const cutoffCC = getCCLane('cutoff')?.values[stepIdx] ?? 64;
+    const resoCC = getCCLane('resonance')?.values[stepIdx] ?? 32;
+    const decayCC = getCCLane('decay')?.values[stepIdx] ?? 54;
+    const pitchCC = getCCLane('pitch')?.values[stepIdx] ?? 64;
+    const delayCC = getCCLane('delaySend')?.values[stepIdx] ?? 20;
 
-      // MIDI Panic
-      document.getElementById('btn-panic').addEventListener('click', () => {
-        sendCC(123, 0);
-        sendCC(120, 0);
-        showToast('MIDI Panic sent (CC 123 & CC 120)', 'info');
-      });
+    const freq = midiToFreq(note) * Math.pow(2, (pitchCC - 64) / 24);
+    const decaySec = 0.06 + (decayCC / 127) * 0.52;
+    const cutoffHz = 90 + Math.pow(cutoffCC / 127, 2.2) * 5200;
 
-      // Save Patch to LocalStorage
-      document.getElementById('btn-save-patch').addEventListener('click', () => {
-        const defaultName = `Alien Patch ${Object.keys(state.savedPatches).length + 1}`;
-        // Inline modal-free prompt fallback using custom input dialog
-        const name = window.prompt('Enter patch name to save in browser:', defaultName);
-        if (!name) return;
-        state.savedPatches[name] = { ...state.ccValues };
-        localStorage.setItem('cobalt8m_web_patches', JSON.stringify(state.savedPatches));
-        refreshPatchDropdown();
-        document.getElementById('patch-preset-select').value = name;
-        showToast(`Saved "${name}" to browser storage`, 'success');
-      });
+    delayNode.delayTime.setTargetAtTime((60 / state.bpm) * 0.75, now, 0.02);
+    delayWet.gain.setTargetAtTime((delayCC / 127) * 0.45, now, 0.02);
 
-      // Load Patch from Dropdown
-      document.getElementById('patch-preset-select').addEventListener('change', (e) => {
-        const name = e.target.value;
-        if (name && state.savedPatches[name]) {
-          applyPatchData(state.savedPatches[name], name);
-        }
-      });
+    const osc = audioCtx.createOscillator();
+    osc.type = state.preset === 'bass' ? 'sawtooth' : 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
 
-      // Export JSON
-      document.getElementById('btn-export-json').addEventListener('click', () => {
-        const payload = {
-          synth: 'Modal COBALT8M',
-          exportedAt: new Date().toISOString(),
-          ccValues: state.ccValues
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `cobalt8m-patch-${Date.now()}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(Math.min(12000, cutoffHz * 2.2), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(70, cutoffHz * 0.42), now + decaySec);
+    filter.Q.value = 1 + (resoCC / 127) * 14;
 
-      // Import JSON
-      document.getElementById('input-import-json').addEventListener('change', (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = (ev) => {
-          try {
-            const parsed = JSON.parse(ev.target.result);
-            const map = parsed.ccValues || parsed;
-            applyPatchData(map, file.name);
-          } catch {
-            showToast('Invalid JSON patch file.', 'error');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
+    const env = audioCtx.createGain();
+    const amp = (velocity / 127) * 0.8;
+    env.gain.setValueAtTime(0.0001, now);
+    env.gain.linearRampToValueAtTime(amp, now + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0001, now + decaySec);
 
-      // Arp & Sequencer Quick Trigger Buttons
-      document.getElementById('btn-arp-toggle').addEventListener('click', () => {
-        const next = (state.ccValues[58] ?? 0) > 63 ? 0 : 127;
-        sendCC(58, next, true);
-      });
+    osc.connect(filter);
+    filter.connect(env);
+    env.connect(masterGain);
 
-      document.querySelectorAll('.seq-trigger-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cc = parseInt(btn.getAttribute('data-cc'), 10);
-          const next = (state.ccValues[cc] ?? 0) > 63 ? 0 : 127;
-          sendCC(cc, next, true);
-        });
-      });
+    osc.start(now);
+    osc.stop(now + decaySec + 0.04);
+  }
 
-      // System CC Buttons (Omni On/Off, Reset CCs, All Sound Off)
-      document.querySelectorAll('.sys-cc-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const cc = parseInt(btn.getAttribute('data-sys-cc'), 10);
-          sendCC(cc, 0, false);
-          showToast(`Sent System CC ${cc}`, 'info');
-        });
-      });
-    }
+  // ---- Sequencer Engine ----
+  function getStepDurationMs(stepIdx) {
+    const base = (60000 / state.bpm) / 4; // 16th note
+    const swingOffset = ((state.swing - 50) / 50) * base;
+    return stepIdx % 2 === 0 ? base + swingOffset : base - swingOffset;
+  }
 
-    // Boot Application
-    window.addEventListener('DOMContentLoaded', () => {
-      buildAllControls();
-      initJoystick();
-      initMiniKeyboard();
-      loadSavedPatchesFromStorage();
-      bindEvents();
-      initWebMIDI();
+  function playStep(stepIdx) {
+    state.currentStep = stepIdx;
+    const step = state.steps[stepIdx];
+
+    // Send every enabled CC on every step
+    state.ccLanes.forEach(lane => {
+      if (lane.enabled) {
+        sendMIDICC(lane.cc, lane.values[stepIdx]);
+      }
     });
-  </script>
+
+    const durMs = getStepDurationMs(stepIdx);
+    if (step.active) {
+      sendMIDINote(step.note, step.velocity, durMs * 0.72);
+      triggerPreviewNote(stepIdx, step.note, step.velocity);
+    }
+
+    updatePlayheadUI(stepIdx);
+  }
+
+  function scheduleNext() {
+    if (!state.isPlaying) return;
+    const dur = getStepDurationMs(state.currentStep);
+    playStep(state.currentStep);
+    state.currentStep = (state.currentStep + 1) % TOTAL_STEPS;
+    timerId = setTimeout(scheduleNext, dur);
+  }
+
+  function togglePlay() {
+    if (state.isPlaying) {
+      state.isPlaying = false;
+      clearTimeout(timerId);
+      $('btnPlay').innerHTML = '&#9654; Play';
+    } else {
+      initAudio();
+      state.isPlaying = true;
+      $('btnPlay').innerHTML = '&#10074;&#10074; Pause';
+      scheduleNext();
+    }
+  }
+
+  function stopPlayback() {
+    state.isPlaying = false;
+    clearTimeout(timerId);
+    state.currentStep = 0;
+    $('btnPlay').innerHTML = '&#9654; Play';
+    updatePlayheadUI(-1);
+    elStepStatus.textContent = `Step 01/64 \u00B7 Bar 1`;
+  }
+
+  // ---- Pure Client-Side Standard MIDI File (SMF Type 0) Exporter ----
+  function vlq(value) {
+    let buffer = value & 0x7F;
+    const bytes = [];
+    while ((value >>= 7) > 0) {
+      buffer <<= 8;
+      buffer |= ((value & 0x7F) | 0x80);
+    }
+    while (true) {
+      bytes.push(buffer & 0xFF);
+      if (buffer & 0x80) buffer >>= 8;
+      else break;
+    }
+    return bytes;
+  }
+
+  function exportMIDIFile() {
+    const ppq = 480;
+    const stepTicks = ppq / 4; // 120 ticks per 16th note
+    const events = [];
+
+    // Tempo meta event
+    const usPerBeat = Math.round(60000000 / state.bpm);
+    events.push({
+      tick: 0,
+      order: 0,
+      bytes: [0xFF, 0x51, 0x03, (usPerBeat >> 16) & 0xFF, (usPerBeat >> 8) & 0xFF, usPerBeat & 0xFF]
+    });
+
+    const ch = state.midiChannel & 0x0F;
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const tick = i * stepTicks;
+      // Add all enabled CC automation events on every step
+      state.ccLanes.forEach(lane => {
+        if (!lane.enabled) return;
+        events.push({
+          tick,
+          order: 1,
+          bytes: [0xB0 | ch, lane.cc & 0x7F, lane.values[i] & 0x7F]
+        });
+      });
+
+      const step = state.steps[i];
+      if (step.active) {
+        events.push({
+          tick,
+          order: 2,
+          bytes: [0x90 | ch, step.note & 0x7F, step.velocity & 0x7F]
+        });
+        events.push({
+          tick: tick + Math.round(stepTicks * 0.72),
+          order: 0,
+          bytes: [0x80 | ch, step.note & 0x7F, 0]
+        });
+      }
+    }
+
+    events.sort((a, b) => a.tick - b.tick || a.order - b.order);
+
+    const track = [];
+    let lastTick = 0;
+    for (const ev of events) {
+      const delta = ev.tick - lastTick;
+      lastTick = ev.tick;
+      track.push(...vlq(delta), ...ev.bytes);
+    }
+    // End of track
+    track.push(0x00, 0xFF, 0x2F, 0x00);
+
+    const header = [
+      0x4D, 0x54, 0x68, 0x64, // MThd
+      0x00, 0x00, 0x00, 0x06, // header len 6
+      0x00, 0x00,             // format 0
+      0x00, 0x01,             // 1 track
+      (ppq >> 8) & 0xFF, ppq & 0xFF
+    ];
+    const len = track.length;
+    const trackHeader = [
+      0x4D, 0x54, 0x72, 0x6B, // MTrk
+      (len >> 24) & 0xFF, (len >> 16) & 0xFF, (len >> 8) & 0xFF, len & 0xFF
+    ];
+
+    const data = new Uint8Array([...header, ...trackHeader, ...track]);
+    const blob = new Blob([data], { type: 'audio/midi' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `araigma-64step-${state.preset}-${state.bpm}bpm.mid`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Downloaded ${a.download}`);
+  }
+
+  // ---- UI Rendering ----
+  function renderOverview() {
+    elOverviewStrip.innerHTML = '';
+    const start = state.viewBar * 16;
+    const end = start + 16;
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'ov-cell';
+      if (i % 16 === 0 && i > 0) cell.classList.add('bar-start');
+      if (state.steps[i].active) cell.classList.add('active');
+      if (i >= start && i < end) cell.classList.add('in-view');
+      cell.title = `Step ${i + 1} (${midiToName(state.steps[i].note)})`;
+      cell.addEventListener('click', () => {
+        state.viewBar = Math.floor(i / 16);
+        updateBarTabs();
+        renderOverview();
+        renderStepGrid();
+      });
+      elOverviewStrip.appendChild(cell);
+    }
+  }
+
+  function updateBarTabs() {
+    document.querySelectorAll('.bar-tab').forEach(btn => {
+      btn.classList.toggle('active', Number(btn.dataset.bar) === state.viewBar);
+    });
+  }
+
+  function renderStepGrid() {
+    elStepGrid.innerHTML = '';
+    const offset = state.viewBar * 16;
+    const scaleNotes = getScaleNotes(2);
+
+    // Header row: step numbers
+    const lblNum = document.createElement('div');
+    lblNum.className = 'grid-label';
+    lblNum.textContent = `BAR ${state.viewBar + 1}`;
+    elStepGrid.appendChild(lblNum);
+
+    for (let c = 0; c < 16; c++) {
+      const d = document.createElement('div');
+      d.className = 'step-num' + (c % 4 === 0 ? ' beat' : '');
+      d.dataset.step = offset + c;
+      d.textContent = offset + c + 1;
+      elStepGrid.appendChild(d);
+    }
+
+    // Trigger row
+    const lblTrig = document.createElement('div');
+    lblTrig.className = 'grid-label';
+    lblTrig.textContent = 'Trigger';
+    elStepGrid.appendChild(lblTrig);
+
+    for (let c = 0; c < 16; c++) {
+      const idx = offset + c;
+      const step = state.steps[idx];
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'step-btn' + (c % 4 === 0 ? ' beat-start' : '') + (step.active ? ' on' : '');
+      btn.dataset.step = idx;
+      btn.textContent = step.active ? midiToName(step.note) : '';
+      btn.addEventListener('click', () => {
+        step.active = !step.active;
+        renderOverview();
+        renderStepGrid();
+      });
+      elStepGrid.appendChild(btn);
+    }
+
+    // Velocity row
+    const lblVel = document.createElement('div');
+    lblVel.className = 'grid-label';
+    lblVel.textContent = 'Velocity';
+    elStepGrid.appendChild(lblVel);
+
+    for (let c = 0; c < 16; c++) {
+      const idx = offset + c;
+      const step = state.steps[idx];
+      const wrap = document.createElement('div');
+      wrap.className = 'vel-bar-wrap';
+      wrap.title = `Vel: ${step.velocity} (click/drag)`;
+      const bar = document.createElement('div');
+      bar.className = 'vel-bar';
+      bar.style.height = `${Math.round((step.velocity / 127) * 100)}%`;
+      wrap.appendChild(bar);
+
+      const updateVel = (ev) => {
+        const rect = wrap.getBoundingClientRect();
+        const y = clamp((rect.bottom - ev.clientY) / rect.height, 0.08, 1);
+        step.velocity = Math.round(y * 127);
+        bar.style.height = `${Math.round(y * 100)}%`;
+        wrap.title = `Vel: ${step.velocity}`;
+      };
+      wrap.addEventListener('pointerdown', (e) => {
+        updateVel(e);
+        const onMove = (me) => updateVel(me);
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+      elStepGrid.appendChild(wrap);
+    }
+
+    // Note Pitch row
+    const lblNote = document.createElement('div');
+    lblNote.className = 'grid-label';
+    lblNote.textContent = 'Note Pitch';
+    elStepGrid.appendChild(lblNote);
+
+    for (let c = 0; c < 16; c++) {
+      const idx = offset + c;
+      const step = state.steps[idx];
+      const sel = document.createElement('select');
+      sel.className = 'note-select';
+      const opts = Array.from(new Set([...scaleNotes, step.note])).sort((a, b) => a - b);
+      opts.forEach(n => {
+        const o = document.createElement('option');
+        o.value = n;
+        o.textContent = midiToName(n);
+        if (n === step.note) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => {
+        step.note = Number(sel.value);
+        renderStepGrid();
+      });
+      elStepGrid.appendChild(sel);
+    }
+  }
+
+  function drawCCCanvas(canvas, lane, activeStep = -1) {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(180, Math.round(rect.width || 240));
+    const h = 46;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    const ctx = canvas.getContext('2d');
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, w, h);
+
+    // Bar dividers
+    ctx.strokeStyle = 'rgba(43,38,35,0.16)';
+    ctx.lineWidth = 1;
+    for (let b = 1; b < 4; b++) {
+      const bx = (w / 4) * b;
+      ctx.beginPath();
+      ctx.moveTo(bx, 0);
+      ctx.lineTo(bx, h);
+      ctx.stroke();
+    }
+
+    const stepW = w / TOTAL_STEPS;
+    for (let i = 0; i < TOTAL_STEPS; i++) {
+      const val = lane.values[i];
+      const bh = (val / 127) * (h - 4);
+      const x = i * stepW;
+      ctx.fillStyle = i === activeStep ? '#b02a2e' : (lane.enabled ? '#2a4d69' : '#9c9284');
+      ctx.globalAlpha = i === activeStep ? 0.95 : 0.72;
+      ctx.fillRect(x + 0.5, h - bh, Math.max(1, stepW - 1), bh);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function renderCCLanes() {
+    elCcLanes.innerHTML = '';
+    state.ccLanes.forEach(lane => {
+      const card = document.createElement('div');
+      card.className = 'cc-card' + (lane.enabled ? '' : ' disabled');
+
+      const head = document.createElement('div');
+      head.className = 'cc-card-head';
+
+      const toggle = document.createElement('label');
+      toggle.className = 'cc-toggle';
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = lane.enabled;
+      cb.addEventListener('change', () => {
+        lane.enabled = cb.checked;
+        card.classList.toggle('disabled', !lane.enabled);
+        drawCCCanvas(canvas, lane, state.isPlaying ? state.currentStep : -1);
+        updateCCStatus();
+      });
+      toggle.appendChild(cb);
+      toggle.appendChild(document.createTextNode(lane.name));
+
+      const right = document.createElement('div');
+      right.style.display = 'flex';
+      right.style.alignItems = 'center';
+      right.style.gap = '6px';
+      const badge = document.createElement('span');
+      badge.className = 'cc-badge';
+      badge.textContent = `CC ${lane.cc}`;
+      const readout = document.createElement('span');
+      readout.className = 'cc-val-readout';
+      readout.id = `cc-val-${lane.key}`;
+      readout.textContent = lane.values[0];
+      right.appendChild(badge);
+      right.appendChild(readout);
+
+      head.appendChild(toggle);
+      head.appendChild(right);
+
+      const canvas = document.createElement('canvas');
+      canvas.className = 'cc-canvas';
+      canvas.dataset.key = lane.key;
+
+      const paintAt = (ev) => {
+        const rect = canvas.getBoundingClientRect();
+        const xNorm = clamp((ev.clientX - rect.left) / rect.width, 0, 0.9999);
+        const yNorm = clamp((rect.bottom - ev.clientY) / rect.height, 0, 1);
+        const step = Math.floor(xNorm * TOTAL_STEPS);
+        const val = Math.round(yNorm * 127);
+        lane.values[step] = val;
+        readout.textContent = val;
+        drawCCCanvas(canvas, lane, step);
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        paintAt(e);
+        const onMove = (me) => paintAt(me);
+        const onUp = () => {
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+        };
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+      });
+
+      const rangeRow = document.createElement('div');
+      rangeRow.className = 'cc-range-row';
+      rangeRow.innerHTML = `<span>64-step range</span>`;
+      const rangeInputs = document.createElement('span');
+      rangeInputs.style.display = 'inline-flex';
+      rangeInputs.style.alignItems = 'center';
+      rangeInputs.style.gap = '4px';
+
+      const minIn = document.createElement('input');
+      minIn.type = 'number'; minIn.min = 0; minIn.max = 127; minIn.value = lane.min;
+      minIn.title = 'Minimum CC value';
+      minIn.addEventListener('change', () => { lane.min = clamp(Number(minIn.value) || 0, 0, 127); });
+
+      const maxIn = document.createElement('input');
+      maxIn.type = 'number'; maxIn.min = 0; maxIn.max = 127; maxIn.value = lane.max;
+      maxIn.title = 'Maximum CC value';
+      maxIn.addEventListener('change', () => { lane.max = clamp(Number(maxIn.value) || 127, 0, 127); });
+
+      rangeInputs.appendChild(document.createTextNode('Min'));
+      rangeInputs.appendChild(minIn);
+      rangeInputs.appendChild(document.createTextNode('Max'));
+      rangeInputs.appendChild(maxIn);
+      rangeRow.appendChild(rangeInputs);
+
+      card.appendChild(head);
+      card.appendChild(canvas);
+      card.appendChild(rangeRow);
+      elCcLanes.appendChild(card);
+
+      requestAnimationFrame(() => drawCCCanvas(canvas, lane));
+    });
+    updateCCStatus();
+  }
+
+  function updateCCStatus() {
+    const enabledCount = state.ccLanes.filter(l => l.enabled).length;
+    elCcStatus.textContent = `Active CC Lanes: ${enabledCount}/${state.ccLanes.length}`;
+  }
+
+  function updatePlayheadUI(stepIdx) {
+    document.querySelectorAll('.ov-cell.playing').forEach(el => el.classList.remove('playing'));
+    document.querySelectorAll('.step-num.playing').forEach(el => el.classList.remove('playing'));
+    document.querySelectorAll('.step-btn.playing').forEach(el => el.classList.remove('playing'));
+
+    if (stepIdx >= 0) {
+      const ovCells = elOverviewStrip.children;
+      if (ovCells[stepIdx]) ovCells[stepIdx].classList.add('playing');
+      const numEl = elStepGrid.querySelector(`.step-num[data-step="${stepIdx}"]`);
+      if (numEl) numEl.classList.add('playing');
+      const btnEl = elStepGrid.querySelector(`.step-btn[data-step="${stepIdx}"]`);
+      if (btnEl) btnEl.classList.add('playing');
+
+      const bar = Math.floor(stepIdx / 16) + 1;
+      elStepStatus.textContent = `Step ${String(stepIdx + 1).padStart(2, '0')}/64 \u00B7 Bar ${bar}`;
+
+      state.ccLanes.forEach(lane => {
+        const ro = document.getElementById(`cc-val-${lane.key}`);
+        if (ro) ro.textContent = lane.values[stepIdx];
+        const canvas = elCcLanes.querySelector(`canvas[data-key="${lane.key}"]`);
+        if (canvas) drawCCCanvas(canvas, lane, stepIdx);
+      });
+    }
+  }
+
+  function renderAll() {
+    renderOverview();
+    renderStepGrid();
+    renderCCLanes();
+  }
+
+  // ---- Init Controls ----
+  function initControls() {
+    // MIDI Channels 1-16
+    for (let ch = 1; ch <= 16; ch++) {
+      const o = document.createElement('option');
+      o.value = ch - 1;
+      o.textContent = ch <= 6 ? `Ch ${ch} (T${ch})` : `Ch ${ch}`;
+      elMidiChannel.appendChild(o);
+    }
+    elMidiChannel.value = 0;
+
+    // Root notes
+    NOTE_NAMES.forEach((n, i) => {
+      const o = document.createElement('option');
+      o.value = i;
+      o.textContent = n;
+      if (i === state.rootNote) o.selected = true;
+      elRootSelect.appendChild(o);
+    });
+
+    elMidiOutput.addEventListener('change', () => {
+      if (midiAccess && elMidiOutput.value) {
+        selectedOutput = midiAccess.outputs.get(elMidiOutput.value) || null;
+      } else {
+        selectedOutput = null;
+      }
+    });
+    elMidiChannel.addEventListener('change', () => {
+      state.midiChannel = Number(elMidiChannel.value);
+    });
+    $('btnMidiConnect').addEventListener('click', connectMIDI);
+
+    elBpmSlider.addEventListener('input', () => {
+      state.bpm = Number(elBpmSlider.value);
+      elBpmVal.textContent = state.bpm;
+      elClockReadout.textContent = `${state.bpm} BPM \u00B7 ${state.swing}%`;
+    });
+    elSwingSlider.addEventListener('input', () => {
+      state.swing = Number(elSwingSlider.value);
+      elSwingVal.textContent = state.swing;
+      elClockReadout.textContent = `${state.bpm} BPM \u00B7 ${state.swing}%`;
+    });
+
+    const updateScaleTag = () => {
+      const sName = elScaleSelect.options[elScaleSelect.selectedIndex].text;
+      elScaleTag.textContent = `${NOTE_NAMES[state.rootNote]} ${sName}`;
+    };
+    elRootSelect.addEventListener('change', () => {
+      state.rootNote = Number(elRootSelect.value);
+      updateScaleTag();
+      renderStepGrid();
+    });
+    elOctaveSelect.addEventListener('change', () => {
+      state.baseOctave = Number(elOctaveSelect.value);
+      renderStepGrid();
+    });
+    elScaleSelect.addEventListener('change', () => {
+      state.scale = elScaleSelect.value;
+      updateScaleTag();
+      renderStepGrid();
+    });
+
+    $('btnPlay').addEventListener('click', togglePlay);
+    $('btnStop').addEventListener('click', stopPlayback);
+    $('btnSynth').addEventListener('click', () => {
+      state.synthEnabled = !state.synthEnabled;
+      $('btnSynth').classList.toggle('active', state.synthEnabled);
+      $('btnSynth').innerHTML = `&#128266; Preview Synth: ${state.synthEnabled ? 'ON' : 'OFF'}`;
+    });
+    $('btnDownload').addEventListener('click', exportMIDIFile);
+
+    $('btnPresetBass').addEventListener('click', generateDeepRollingBass);
+    $('btnPresetMelodic').addEventListener('click', generateHypnoticMelodic);
+    $('btnEvolve').addEventListener('click', evolvePattern);
+    $('btnChaosCC').addEventListener('click', chaosCC);
+    $('btnClear').addEventListener('click', clearNotes);
+
+    document.querySelectorAll('.bar-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.viewBar = Number(btn.dataset.bar);
+        updateBarTabs();
+        renderOverview();
+        renderStepGrid();
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'SELECT') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      state.ccLanes.forEach(lane => {
+        const canvas = elCcLanes.querySelector(`canvas[data-key="${lane.key}"]`);
+        if (canvas) drawCCCanvas(canvas, lane, state.isPlaying ? state.currentStep : -1);
+      });
+    });
+  }
+
+  // Boot
+  initControls();
+  generateDeepRollingBass();
+})();
+</script>
 </body>
 </html>
